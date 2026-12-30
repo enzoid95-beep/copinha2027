@@ -30,6 +30,7 @@ Depois, acesse `http://localhost:8000`. **Atenção:** a versão local usa o mes
 | `styles.css` | Cores, degradês e layout |
 | `app.js` | Aba Transmissões: grade, edição e arquivos |
 | `jogo.js` | Página do jogo e ficha |
+- `selecao.js`: listas, calendário e horários no visual do site (o `<select>` ou campo original guarda o valor).
 | `escala.js` | Minha escala, WhatsApp, agenda, choques, jogos novos e histórico |
 | `drive.js` | Aba Drive de Conteúdo |
 | `competicao.js` | Aba Competição, navegação e atualização |

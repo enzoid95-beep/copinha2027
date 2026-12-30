@@ -131,8 +131,9 @@ function blocoArquivos(g) {
   w.append(zona); return w;
 }
 
+const DIAS_COPA = [['','Escolha o dia'], ...Array.from({length: 59}, (_, i) => { const d = new Date(2027, 0, 1 + i), dois = (n) => String(n).padStart(2,'0'); return [`2027-${dois(d.getMonth() + 1)}-${dois(d.getDate())}`, `${d.toLocaleDateString('pt-BR', {weekday:'long'}).replace('-feira','').replace(/^./, (c) => c.toUpperCase())}, ${dois(d.getDate())}/${dois(d.getMonth() + 1)}`]; })];
 const CAMPOS_JOGO = [['mandante','Mandante',{req:1, max:80, lista:'clubes'}],['visitante','Visitante',{req:1, max:80, lista:'clubes'}],['fase','Fase',{op: FASES.map(([f]) => [f, f])}],
-  ['data','Data',{tipo:'date', req:1, min:'2027-01-01', max:'2027-02-28'}],['horario','Horário',{tipo:'time', req:1}],['pre_jogo','Pré-jogo (minutos)',{tipo:'number', req:1, min:0, max:300}],
+  ['data','Data',{op: DIAS_COPA, dias:1, req:1}],['horario','Horário',{lista:'horas', max:5, req:1}],['pre_jogo','Pré-jogo (minutos)',{tipo:'number', req:1, min:0, max:300}],
   ['cidade','Cidade',{max:80, lista:'cidades'}],['km','Distância (km)',{tipo:'number', min:0, max:5000}],['tvu','TVU',{op:[['','A definir'],['TVU-SP 1','TVU-SP 1'],['TVU-SP 2','TVU-SP 2'],['NÃO','Sem TVU']]}]];
 const NUM = new Set(['km','pre_jogo']);
 const paraCampo = (r, f) => r[f] == null ? '' : f === 'horario' ? r[f].slice(0,5) : String(r[f]);
@@ -154,10 +155,10 @@ function formulario(g, aoSair) {
   const campo = (w, f, l, o = {}) => {
     const lb = mk('label', o.largo ? 'largo' : ''), v = paraCampo(base, f); lb.append(mk('span','cp-k',l));
     const i = mk(o.op ? 'select' : o.largo ? 'textarea' : 'input','cp-f'); i.name = f;
-    if (o.op) { for (const [val, t] of o.op) i.append(new Option(t, val)); if (![...i.options].some((x) => x.value === v)) i.append(new Option(v, v)); }
+    if (o.op) { for (const [val, t] of o.op) i.append(new Option(t, val)); if (![...i.options].some((x) => x.value === v)) i.append(new Option(v, v)); if (o.dias) i.dataset.tipo = 'dias'; }
     else if (o.largo) { i.rows = 3; i.maxLength = 4000; }
-    else { i.type = o.tipo || 'text'; if (o.tipo) { if (o.min != null) i.min = o.min; if (o.max != null) i.max = o.max; } else { i.maxLength = o.max || 120; i.autocomplete = 'off'; i.setAttribute('list', o.lista || 'nomes'); } }
-    i.required = !!o.req; i.value = v; campos[f] = i; rotulos[f] = l; lb.append(i); w.append(lb);
+    else { i.type = o.tipo || 'text'; if (o.tipo) { if (o.min != null) i.min = o.min; if (o.max != null) i.max = o.max; } else { i.maxLength = o.max || 120; i.autocomplete = 'off'; i.dataset.lista = o.lista || 'nomes'; if (o.lista === 'horas') { i.inputMode = 'numeric'; i.pattern = '([01][0-9]|2[0-3]):[0-5][0-9]'; i.title = 'Hora e minuto, como 19:00'; i.placeholder = '19:00'; } } }
+    i.required = !!o.req; i.value = v; campos[f] = i; rotulos[f] = l; lb.append(o.op ? caixaSel(i) : i); w.append(lb);
   };
   const g1 = mk('div','cp-grid'), g2 = mk('div','cp-grid'), g3 = mk('div','cp-grid');
   for (const [f,l,o] of CAMPOS_JOGO) campo(g1, f, l, o);

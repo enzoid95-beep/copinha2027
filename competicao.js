@@ -110,7 +110,7 @@ function rota() {
   if (antes != null) posicoes.set(antes, scrollY);
   rotaAtual = h || 'transmissoes';
   if (h.startsWith('jogo/')) { mostrar('jogo'); dash.setParams({jogo: h.slice(5)}); }
-  else { mostrar(PARTES.includes(h) ? 'competicao' : ABAS.includes(h) ? h : 'transmissoes', PARTES.includes(h) ? h : null); document.title = 'Copinha 2027 · Central de transmissões CazéTV'; dash.desenhar(); }
+  else { mostrar(PARTES.includes(h) ? 'competicao' : ABAS.includes(h) ? h : 'transmissoes', PARTES.includes(h) ? h : null); document.title = 'Central de Transmissões - Copinha 2027'; dash.desenhar(); }
   // Voltando de um jogo, a grade fica onde estava.
   if (antes !== rotaAtual) scrollTo(0, antes?.startsWith('jogo/') && !h.startsWith('jogo/') ? posicoes.get(rotaAtual) || 0 : PARTES.includes(h) && PARTES.includes(antes) ? scrollY : 0);
   if (grupoAlvo) { const c = document.getElementById('grupo-' + grupoAlvo); grupoAlvo = null; c?.scrollIntoView({block:'center'}); c?.classList.add('foco'); setTimeout(() => c?.classList.remove('foco'), 2500); }
