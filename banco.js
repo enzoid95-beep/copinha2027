@@ -24,12 +24,20 @@ const banco = (() => {
   return {
     aceitos: Object.keys(TIPOS).map((e) => '.' + e).join(','),
     async carregar() {
-      const [jogos, arquivos] = await Promise.all([
-        rest('jogos?select=*&order=data,horario,id'),
+      const [jogos, arquivos, sinc] = await Promise.all([
+        rest('jogos?select=*&removido=is.false&order=data,horario,id'),
         rest('arquivos?select=*&removido=is.false&order=criado_em'),
+        rest('sincronizacao?select=concluida_em,alterada_em'),
       ]);
-      return {jogos, arquivos};
+      return {dados: {jogos, arquivos}, sinc: sinc[0] || {}};
     },
+    async competicao() {
+      const [times, partidas, classificacao, artilharia] = await Promise.all([
+        rest('times?select=*'), rest('partidas?select=*&order=data,horario,id'), rest('classificacao?select=*'), rest('artilharia?select=atleta_id,time_id,nome,gols&order=gols.desc,nome&limit=300'),
+      ]);
+      return {times, partidas, classificacao, artilharia};
+    },
+    async adicionar(jogo) { return (await rest('jogos', {method: 'POST', headers: {Prefer: 'return=representation'}, body: JSON.stringify(jogo)}))[0]; },
     // Só grava se ninguém salvou depois da versão que a pessoa abriu. Devolve null se houve conflito.
     async salvar(id, versao, mudancas) {
       const r = await rest(`jogos?id=eq.${encodeURIComponent(id)}&versao=eq.${versao}`,

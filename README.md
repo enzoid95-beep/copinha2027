@@ -1,12 +1,16 @@
 # Copinha 2027 · Operação CazéTV
 
-Painel de produção das transmissões da Copinha 2027: próximo jogo, grade, escala da equipe e próximas fases.
+Painel de produção das transmissões da Copinha 2027: a central da equipe de transmissões.
 
-## Editar um jogo
+## Abas
 
-Abra o jogo na grade e clique em **Editar jogo**, ou envie arquivos ali mesmo. Quem tiver o link pode editar. As mudanças ficam no banco e aparecem para todos em até 20 segundos.
+- **Transmissões:** próximo jogo, grade da CazéTV, equipe e arquivos. Dá para adicionar, editar e excluir jogos.
+- **Competição:** grupos, jogos do dia, artilharia e regulamento.
 
-Cada mudança fica no histórico do banco (`privado.historico`, com o antes e o depois), então dá para desfazer. Remover um arquivo só o tira da lista.
+## De onde vêm os dados
+
+- **Escala da CazéTV:** digitada no painel. As mudanças aparecem para todos em até 20 segundos e ficam no histórico do banco (`privado.historico`, com o antes e o depois), então dá para desfazer. Excluir um jogo ou um arquivo só o tira da tela.
+- **Tabela, resultados, artilharia e escudos:** site da FPF. A função `sincronizar-fpf`, no Supabase, confere a cada 5 minutos, das 8h à 0h55. A classificação é calculada pelos resultados e usa a da FPF quando ela já saiu.
 
 ## Abrir no computador
 
@@ -22,10 +26,11 @@ Depois, acesse `http://localhost:8000`. **Atenção:** a versão local usa o mes
 | --- | --- |
 | `index.html` | Estrutura e textos |
 | `styles.css` | Cores, degradês e layout |
-| `app.js` | Cálculos, filtros e edição |
+| `app.js` | Aba Transmissões: grade, edição e arquivos |
+| `competicao.js` | Aba Competição, navegação e atualização |
 | `banco.js` | Leitura, gravação e envio de arquivos no Supabase |
 | `dash.js` | Atualização da tela |
-| `banco.sql` | Tabelas e regras de acesso do banco |
+| `banco.sql` e `banco-competicao.sql` | Tabelas e regras de acesso do banco |
 | `fonts/` | Barlow Condensed (licença OFL) |
 
 ## Site

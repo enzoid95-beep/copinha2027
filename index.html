@@ -4,50 +4,100 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Copinha 2027 · Operação CazéTV</title>
-<link rel="stylesheet" href="styles.css?v=3">
+<meta name="theme-color" content="#0c0812">
+<title>Copinha 2027 · Central de transmissões CazéTV</title>
+<link rel="preconnect" href="https://plenwyxxnbhjaeqrjcvr.supabase.co" crossorigin>
+<link rel="stylesheet" href="styles.css?v=4">
 </head>
 <body>
-<div class="cp" lang="pt-BR"><div class="cp-in">
+<div class="cp">
 
-<header>
-  <h1 id="titulo">Copinha 2027</h1>
-  <p class="cp-sub" id="resumo-frase"><b data-draw="v" data-k="jogos">—</b> jogos escalados em <b data-draw="v" data-k="dias">—</b> dias e <b data-draw="v" data-k="cidades">—</b> cidades. Faltam <b data-draw="v" data-k="abertas">—</b> nomes na escala, sem contar a equipe de torcida.</p>
-  <p class="cp-aviso" id="aviso" role="alert" hidden>Sem conexão com o banco. O que está na tela pode estar desatualizado, e edições não serão salvas.</p>
+<header class="cp-topo">
+  <div class="cp-marca"><h1 id="titulo">Copinha 2027</h1><span>Central de transmissões</span></div>
+  <nav class="cp-abas" aria-label="Seções">
+    <button type="button" data-ir="transmissoes">Transmissões</button>
+    <button type="button" data-ir="competicao">Competição</button>
+  </nav>
 </header>
+<p class="cp-aviso" id="aviso" role="alert" hidden>Sem conexão com o banco. O que está na tela pode estar desatualizado, e edições não serão salvas.</p>
 
-<div class="cp-top">
-  <section class="cp-hero" id="proximo-jogo" aria-label="Próximo jogo" data-draw="hero"></section>
-  <div class="cp-kpis">
-    <div class="cp-kpi warn" id="kpi-abertas"><div class="cp-n" data-draw="v" data-k="abertas">—</div><p>nomes faltando na escala</p></div>
-    <div class="cp-kpi" id="kpi-cabines"><div class="cp-n"><span data-draw="v" data-k="cabines">—</span><small>/<span data-draw="v" data-k="jogos">—</span></small></div><p>jogos com narrador e dois comentaristas</p></div>
-    <div class="cp-kpi" id="kpi-choques"><div class="cp-n" data-draw="v" data-k="choques">—</div><p>pessoas ou TVU em dois jogos no mesmo dia</p></div>
+<main class="cp-in" data-aba="transmissoes">
+  <div class="cp-top">
+    <section class="cp-hero" id="proximo-jogo" aria-label="Próximo jogo" data-draw="hero"></section>
+    <section class="cp-caixa" id="em-seguida"><h2>Em seguida</h2><div data-draw="seguida"></div></section>
   </div>
-</div>
 
-<section id="grade">
-  <h2>Grade de transmissão</h2>
-  <div class="cp-bar">
-    <div class="cp-days" data-draw="dias" role="group" aria-label="Filtrar por dia"></div>
-    <input class="cp-f" id="busca" type="search" placeholder="Time, cidade ou nome" aria-label="Buscar por time, cidade ou nome">
-    <select class="cp-f" id="tvu" aria-label="Filtrar por TVU"><option value="">Toda TVU</option><option value="TVU-SP 1">TVU-SP 1</option><option value="TVU-SP 2">TVU-SP 2</option><option value="NÃO">Sem TVU</option></select>
-    <label class="cp-chk"><input type="checkbox" id="pend"> Só com cabine incompleta</label>
+  <section id="grade">
+    <div class="cp-hd">
+      <div><h2>Grade de transmissão</h2>
+      <p class="cp-count"><span data-draw="v" data-k="jogos">—</span> jogos em <span data-draw="v" data-k="dias">—</span> dias e <span data-draw="v" data-k="cidades">—</span> cidades. <span data-draw="conta" aria-live="polite"></span></p></div>
+      <button type="button" class="cp-btn pri" id="novo">Adicionar jogo</button>
+    </div>
+    <div class="cp-bar">
+      <div class="cp-days" data-draw="dias" role="group" aria-label="Filtrar por dia"></div>
+      <input class="cp-f" id="busca" type="search" placeholder="Time, cidade ou nome" aria-label="Buscar por time, cidade ou nome">
+      <select class="cp-f" id="tvu" aria-label="Filtrar por TVU"><option value="">Toda TVU</option><option value="TVU-SP 1">TVU-SP 1</option><option value="TVU-SP 2">TVU-SP 2</option><option value="NÃO">Sem TVU</option></select>
+      <label class="cp-chk"><input type="checkbox" id="pend"> Só com cabine incompleta</label>
+    </div>
+    <div data-draw="lista"></div>
+  </section>
+
+  <section id="proximas-fases">
+    <h2>Próximas fases</h2>
+    <div class="cp-ph" data-draw="fases"></div>
+  </section>
+</main>
+
+<main class="cp-in" data-aba="competicao" hidden>
+  <div class="cp-hd">
+    <nav class="cp-partes" aria-label="Informações da competição">
+      <button type="button" data-ir="grupos">Grupos</button>
+      <button type="button" data-ir="jogos">Jogos</button>
+      <button type="button" data-ir="artilharia">Artilharia</button>
+      <button type="button" data-ir="regulamento">Regulamento</button>
+    </nav>
+    <p class="cp-count" data-draw="fonte"></p>
   </div>
-  <p class="cp-count" data-draw="conta" aria-live="polite"></p>
-  <div data-draw="lista"></div>
-</section>
 
-<section id="proximas-fases">
-  <h2>Próximas fases</h2>
-  <div class="cp-ph" data-draw="fases"></div>
-</section>
+  <section data-parte="grupos">
+    <div class="cp-bar">
+      <input class="cp-f" id="buscaGrupo" type="search" placeholder="Time, cidade ou número do grupo" aria-label="Buscar grupo">
+      <label class="cp-chk"><input type="checkbox" id="soCaze"> Só grupos com jogo na CazéTV</label>
+    </div>
+    <p class="cp-count cp-leg">Os dois primeiros de cada grupo avançam. Depois que a bola rola, eles aparecem destacados.</p>
+    <div class="cp-grs" data-draw="grupos"></div>
+  </section>
+
+  <section data-parte="jogos" hidden>
+    <div class="cp-bar">
+      <div class="cp-days" data-draw="diasComp" role="group" aria-label="Escolher o dia"></div>
+      <label class="cp-chk"><input type="checkbox" id="soCazeJogos"> Só CazéTV</label>
+    </div>
+    <div class="cp-caixa cp-pts" data-draw="partidas"></div>
+  </section>
+
+  <section data-parte="artilharia" hidden>
+    <div class="cp-gols" data-draw="artilharia"></div>
+  </section>
+
+  <section data-parte="regulamento" hidden>
+    <div class="cp-reg">
+      <article class="cp-caixa"><h2>Formato</h2><p>128 times em 32 grupos de quatro. Todos se enfrentam uma vez dentro do grupo, e os dois primeiros avançam: 64 times no mata-mata.</p></article>
+      <article class="cp-caixa"><h2>Desempate nos grupos</h2><ol><li>Mais vitórias</li><li>Saldo de gols</li><li>Gols marcados</li><li>Menos cartões vermelhos</li><li>Menos cartões amarelos</li><li>Confronto direto, só se o empate for entre dois times</li><li>Sorteio na FPF</li></ol></article>
+      <article class="cp-caixa"><h2>Mata-mata</h2><p>Jogo único em todas as fases. Empatou, vai direto para os pênaltis, sem prorrogação. Vale também para a semifinal e a final.</p><p>Na 2ª fase, os grupos cruzam em pares: 1º do Grupo 1 x 2º do Grupo 2, 1º do Grupo 2 x 2º do Grupo 1, e assim por diante.</p></article>
+      <article class="cp-caixa"><h2>Datas</h2><dl><dt>1ª fase</dt><dd>2 a 11/01</dd><dt>2ª fase</dt><dd>12 e 13/01</dd><dt>3ª fase</dt><dd>14 e 15/01</dd><dt>Oitavas</dt><dd>16 e 17/01</dd><dt>Quartas</dt><dd>18 e 19/01</dd><dt>Semi</dt><dd>21 e 22/01</dd><dt>Final</dt><dd>25/01, no Pacaembu</dd></dl></article>
+      <article class="cp-caixa"><h2>Cartões e atletas</h2><p>Dois amarelos suspendem por um jogo. Os amarelos zeram depois da 1ª fase, menos para quem levar o segundo na última rodada.</p><p>Podem jogar nascidos entre 2006 e 2011, com 30 inscritos por clube.</p></article>
+    </div>
+  </section>
+</main>
 
 <datalist id="nomes" data-draw="nomes"></datalist>
 <datalist id="cidades" data-draw="cidades"></datalist>
-
-</div></div>
-<script src="dash.js?v=3"></script>
-<script src="banco.js?v=3"></script>
-<script src="app.js?v=3"></script>
+<datalist id="clubes" data-draw="clubes"></datalist>
+</div>
+<script src="dash.js?v=4"></script>
+<script src="banco.js?v=4"></script>
+<script src="app.js?v=4"></script>
+<script src="competicao.js?v=4"></script>
 </body>
 </html>

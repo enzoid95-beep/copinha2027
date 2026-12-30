@@ -15,8 +15,9 @@ const dash = (() => {
     return cache[id];
   }
 
-  function desenhar() {
-    for (const d of desenhos) for (const el of document.querySelectorAll(`[data-draw="${d.nome}"]`)) {
+  function desenhar(so) {
+    for (const d of desenhos) if (!so || d.nome === so) for (const el of document.querySelectorAll(`[data-draw="${d.nome}"]`)) {
+      if (el.closest('[hidden]')) continue; // aba fechada: desenha quando abrir
       try {
         if (typeof d.fn === 'function') { d.fn(el); continue; }
         if (!d.montados.has(el)) { el.replaceChildren(); d.montados.set(el, d.fn.mount(el)); }
@@ -27,6 +28,7 @@ const dash = (() => {
 
   return {
     data, desenhar,
+    guardar: (id, dados, status = 'ok') => { estado[id] = {status, data: dados}; cache = {}; },
     definir: (id, status, dados) => { estado[id] = {status, data: dados}; cache = {}; desenhar(); },
     calc: (id, c) => { calcs[id] = c; },
     draw: (nome, fn) => { desenhos.push({nome, fn, montados: new Map()}); },
