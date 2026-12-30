@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Copinha 2027 · Operação CazéTV</title>
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=3">
 </head>
 <body>
 <div class="cp" lang="pt-BR"><div class="cp-in">
@@ -13,6 +13,7 @@
 <header>
   <h1 id="titulo">Copinha 2027</h1>
   <p class="cp-sub" id="resumo-frase"><b data-draw="v" data-k="jogos">—</b> jogos escalados em <b data-draw="v" data-k="dias">—</b> dias e <b data-draw="v" data-k="cidades">—</b> cidades. Faltam <b data-draw="v" data-k="abertas">—</b> nomes na escala, sem contar a equipe de torcida.</p>
+  <p class="cp-aviso" id="aviso" role="alert" hidden>Sem conexão com o banco. O que está na tela pode estar desatualizado, e edições não serão salvas.</p>
 </header>
 
 <div class="cp-top">
@@ -41,8 +42,12 @@
   <div class="cp-ph" data-draw="fases"></div>
 </section>
 
+<datalist id="nomes" data-draw="nomes"></datalist>
+<datalist id="cidades" data-draw="cidades"></datalist>
+
 </div></div>
-<script src="dash.js"></script>
-<script src="app.js"></script>
+<script src="dash.js?v=3"></script>
+<script src="banco.js?v=3"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>

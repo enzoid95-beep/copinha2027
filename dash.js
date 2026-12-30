@@ -1,32 +1,12 @@
-// Base do painel: lê o CSV, roda os cálculos e redesenha a tela quando um filtro muda.
+// Base do painel: guarda os dados, roda os cálculos e redesenha a tela quando algo muda.
 const dash = (() => {
-  const FONTES = {escala: 'data/escala.csv'};
   const estado = {}, calcs = {}, desenhos = [];
   let params = {}, cache = {};
 
-  function lerCSV(texto) {
-    const linhas = []; let linha = [], campo = '', aspas = false;
-    texto = texto.replace(/^\uFEFF/, '');
-    for (let i = 0; i < texto.length; i++) {
-      const c = texto[i];
-      if (aspas) {
-        if (c === '"' && texto[i + 1] === '"') { campo += '"'; i++; }
-        else if (c === '"') aspas = false;
-        else campo += c;
-      } else if (c === '"') aspas = true;
-      else if (c === ',') { linha.push(campo); campo = ''; }
-      else if (c === '\n') { linha.push(campo); linhas.push(linha); linha = []; campo = ''; }
-      else if (c !== '\r') campo += c;
-    }
-    if (campo || linha.length) { linha.push(campo); linhas.push(linha); }
-    const [cab = [], ...resto] = linhas;
-    return resto.map((l) => Object.fromEntries(cab.map((k, i) => [k.trim(), l[i] || null])));
-  }
-
   function data(id) {
-    if (id in FONTES) return estado[id] || {status: 'loading', data: []};
+    if (estado[id]) return estado[id];
     const c = calcs[id];
-    if (!c) return {status: 'missing', data: []};
+    if (!c) return {status: 'loading', data: []};
     if (cache[id]) return cache[id];
     const entradas = c.inputs.map(data), ruim = entradas.find((e) => e.status !== 'ok');
     if (ruim) return {status: ruim.status, data: []};
@@ -45,21 +25,9 @@ const dash = (() => {
     }
   }
 
-  async function start() {
-    desenhar();
-    await Promise.all(Object.entries(FONTES).map(async ([id, url]) => {
-      try {
-        const r = await fetch(url, {cache: 'no-cache'});
-        if (!r.ok) throw new Error(`${url}: ${r.status}`);
-        estado[id] = {status: 'ok', data: lerCSV(await r.text())};
-      } catch (e) { console.error(e); estado[id] = {status: 'error', data: []}; }
-    }));
-    cache = {};
-    desenhar();
-  }
-
   return {
-    data, start,
+    data, desenhar,
+    definir: (id, status, dados) => { estado[id] = {status, data: dados}; cache = {}; desenhar(); },
     calc: (id, c) => { calcs[id] = c; },
     draw: (nome, fn) => { desenhos.push({nome, fn, montados: new Map()}); },
     params: () => params,
