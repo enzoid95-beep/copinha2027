@@ -34,10 +34,10 @@ dash.calc('grupos', {inputs:['comp'], fn:({partidas, classificacao}) => {
 }});
 
 const nomeTime = (id, reserva) => indice()?.times.get(id)?.curto || reserva || 'A definir';
-function linhaPartida(p, comGrupo) {
+function linhaPartida(p, comGrupo, comData) {
   const e = mk('div','cp-pt' + (cazetv(p) ? ' cz' : '')), m = mk('span','cp-lado m'), v = mk('span','cp-lado');
   m.append(mk('span','',nomeTime(p.mandante_id, p.mandante)), escudo(clube('', p.mandante_id), p.mandante)); v.append(escudo(clube('', p.visitante_id), p.visitante), mk('span','',nomeTime(p.visitante_id, p.visitante)));
-  const q = mk('span','cp-ptq'); q.append(mk('b','',p.horario ? p.horario.slice(0,5) : 'A definir')); if (!comGrupo) q.append(mk('small','',p.data ? p.data.split('-').reverse().slice(0,2).join('/') : ''));
+  const q = mk('span','cp-ptq'); q.append(mk('b','',p.horario ? p.horario.slice(0,5) : 'A definir')); if (!comGrupo || comData) q.append(mk('small','',p.data ? p.data.split('-').reverse().slice(0,2).join('/') : ''));
   const i = mk('span','cp-pti'); i.append(mk('span', cazetv(p) ? 'cp-tag t1' : '', canal(p))); if (comGrupo) i.append(mk('small','',[p.grupo ? 'Grupo ' + p.grupo : FASES[p.num_fase - 1]?.[0], p.cidade].filter(Boolean).join(' · ')));
   if (p.sumula) { const a = mk('a','cp-lk','Súmula'); a.href = p.sumula; a.target = '_blank'; a.rel = 'noopener'; i.append(a); }
   e.append(q, m, mk('span','cp-pl', temPlacar(p) ? `${p.gols_m} x ${p.gols_v}` : 'x'), v, i); return e;
@@ -45,6 +45,14 @@ function linhaPartida(p, comGrupo) {
 const falhou = (el, d) => { if (d.status === 'ok') return false; el.replaceChildren(mk('p','cp-count', d.status === 'error' ? 'Não foi possível carregar os dados da competição. O painel tenta de novo sozinho.' : 'Carregando…')); return true; };
 
 // Grupos
+function tabelaGrupo(g, marcar = []) {
+    const t = mk('table'), th = mk('thead'), tr = mk('tr'), tb = mk('tbody');
+    for (const [x, n] of [['Time','Time'],['P','Pontos'],['J','Jogos'],['V','Vitórias'],['E','Empates'],['D','Derrotas'],['SG','Saldo de gols']]) { const e = mk('th','',x); e.scope = 'col'; if (x !== n) { const ab = mk('abbr','',x); ab.title = n; e.replaceChildren(ab); } tr.append(e); }
+    th.append(tr);
+    g.times.forEach((x, i) => { const l = mk('tr', (g.comecou && i < 2 ? 'zona' : '') + (marcar.includes(x.id) ? ' marca' : '')), n = mk('td'), w = mk('span','cp-lado'); w.append(escudo(clube('', x.id), nomeTime(x.id)), mk('span','',nomeTime(x.id))); n.append(w); l.append(n);
+      const sg = x.gp - x.gc; for (const v of [x.p, x.j, x.v, x.e, x.d, sg > 0 ? '+' + sg : sg]) l.append(mk('td','',v)); tb.append(l); });
+    t.append(th, tb); return t;
+}
 const gruposAbertos = new Set();
 dash.draw('grupos', (el) => {
   const d = dash.data('grupos'); if (falhou(el, d)) return;
@@ -52,12 +60,7 @@ dash.draw('grupos', (el) => {
   const gs = d.data.filter((g) => (!pr.soCaze || g.jogos.some(cazetv)) && (!q || (num ? g.grupo === +num : norm([g.sede, ...g.times.map((t) => nomeTime(t.id))].join(' ')).includes(q))));
   el.replaceChildren(...(gs.length ? gs.map((g) => {
     const c = mk('article','cp-gr'); c.id = 'grupo-' + g.grupo; const h = mk('div','cp-grh'); h.append(mk('h3','','Grupo ' + g.grupo), mk('span','',g.sede)); c.append(h);
-    const t = mk('table'), th = mk('thead'), tr = mk('tr'), tb = mk('tbody');
-    for (const [x, n] of [['Time','Time'],['P','Pontos'],['J','Jogos'],['V','Vitórias'],['E','Empates'],['D','Derrotas'],['SG','Saldo de gols']]) { const e = mk('th','',x); e.scope = 'col'; if (x !== n) { const ab = mk('abbr','',x); ab.title = n; e.replaceChildren(ab); } tr.append(e); }
-    th.append(tr);
-    g.times.forEach((x, i) => { const l = mk('tr', g.comecou && i < 2 ? 'zona' : ''), n = mk('td'), w = mk('span','cp-lado'); w.append(escudo(clube('', x.id), nomeTime(x.id)), mk('span','',nomeTime(x.id))); n.append(w); l.append(n);
-      const sg = x.gp - x.gc; for (const v of [x.p, x.j, x.v, x.e, x.d, sg > 0 ? '+' + sg : sg]) l.append(mk('td','',v)); tb.append(l); });
-    t.append(th, tb); c.append(t);
+    c.append(tabelaGrupo(g));
     const dt = mk('details'), corpoG = () => { if (dt.open && dt.children.length === 1) dt.append(...g.jogos.map((p) => linhaPartida(p))); }; dt.open = gruposAbertos.has(g.grupo);
     dt.append(mk('summary','','Jogos do grupo')); dt.ontoggle = () => { dt.open ? gruposAbertos.add(g.grupo) : gruposAbertos.delete(g.grupo); corpoG(); }; corpoG(); c.append(dt);
     c.append(mk('p','cp-cruza',`Na 2ª fase, cruza com o Grupo ${g.grupo % 2 ? g.grupo + 1 : g.grupo - 1}`)); return c;
@@ -91,24 +94,37 @@ dash.draw('artilharia', (el) => {
 });
 dash.draw('fonte', (el) => { const s = dash.data('sinc').data; el.textContent = s?.concluida_em ? 'Dados oficiais da FPF, conferidos ' + (hojeISO() === new Intl.DateTimeFormat('en-CA', {timeZone:'America/Sao_Paulo'}).format(new Date(s.concluida_em)) ? 'hoje' : new Date(s.concluida_em).toLocaleDateString('pt-BR', {timeZone:'America/Sao_Paulo', day:'2-digit', month:'2-digit'})) + ' às ' + new Date(s.concluida_em).toLocaleTimeString('pt-BR', {timeZone:'America/Sao_Paulo', hour:'2-digit', minute:'2-digit'}) + '.' : 'Dados oficiais da FPF.'; });
 
-// Navegação entre abas
+// Navegação: cada aba e cada jogo têm endereço próprio, então dá para voltar e mandar o link
 const ABAS = ['transmissoes','competicao','drive'], PARTES = ['grupos','jogos','artilharia','regulamento'];
+const parteAtual = () => document.querySelector('[data-parte]:not([hidden])')?.dataset.parte || 'grupos';
+const posicoes = new Map(); let rotaAtual = null, grupoAlvo = null;
+history.scrollRestoration = 'manual';
 function mostrar(aba, parte) {
   document.querySelectorAll('[data-aba]').forEach((s) => { s.hidden = s.dataset.aba !== aba; });
   if (parte) document.querySelectorAll('[data-parte]').forEach((s) => { s.hidden = s.dataset.parte !== parte; });
-  document.querySelectorAll('[data-ir]').forEach((b) => b.setAttribute('aria-current', String(b.dataset.ir === aba || b.dataset.ir === (parte || parteAtual()))));
-  dash.desenhar();
+  const marcada = aba === 'jogo' ? 'transmissoes' : aba;
+  document.querySelectorAll('[data-ir]').forEach((b) => b.setAttribute('aria-current', String(b.dataset.ir === marcada || b.dataset.ir === (parte || parteAtual()))));
 }
-const parteAtual = () => document.querySelector('[data-parte]:not([hidden])')?.dataset.parte || 'grupos';
-function navegar(alvo) { const parte = PARTES.includes(alvo) ? alvo : null; history.replaceState(null, '', '#' + (alvo === 'transmissoes' ? '' : alvo)); mostrar(parte ? 'competicao' : alvo, parte); }
-function abrirGrupo(n) { document.querySelectorAll('#buscaGrupo').forEach((e) => { e.value = ''; }); document.querySelectorAll('#soCaze').forEach((e) => { e.checked = false; }); dash.setParams({buscaGrupo:'', soCaze:false}); gruposAbertos.add(n); navegar('grupos'); const c = document.getElementById('grupo-' + n); c?.scrollIntoView({block:'center'}); c?.classList.add('foco'); setTimeout(() => c?.classList.remove('foco'), 2500); }
-document.querySelectorAll('[data-ir]').forEach((b) => b.addEventListener('click', () => { navegar(b.dataset.ir); if (ABAS.includes(b.dataset.ir)) scrollTo({top: 0}); }));
+function rota() {
+  const h = decodeURIComponent(location.hash.slice(1)), antes = rotaAtual;
+  if (antes != null) posicoes.set(antes, scrollY);
+  rotaAtual = h || 'transmissoes';
+  if (h.startsWith('jogo/')) { mostrar('jogo'); dash.setParams({jogo: h.slice(5)}); }
+  else { mostrar(PARTES.includes(h) ? 'competicao' : ABAS.includes(h) ? h : 'transmissoes', PARTES.includes(h) ? h : null); document.title = 'Copinha 2027 · Central de transmissões CazéTV'; dash.desenhar(); }
+  // Voltando de um jogo, a grade fica onde estava.
+  if (antes !== rotaAtual) scrollTo(0, antes?.startsWith('jogo/') && !h.startsWith('jogo/') ? posicoes.get(rotaAtual) || 0 : PARTES.includes(h) && PARTES.includes(antes) ? scrollY : 0);
+  if (grupoAlvo) { const c = document.getElementById('grupo-' + grupoAlvo); grupoAlvo = null; c?.scrollIntoView({block:'center'}); c?.classList.add('foco'); setTimeout(() => c?.classList.remove('foco'), 2500); }
+}
+const navegar = (alvo) => { if (location.hash === '#' + alvo) rota(); else location.hash = alvo; };
+function abrirGrupo(n) { document.querySelectorAll('#buscaGrupo').forEach((e) => { e.value = ''; }); document.querySelectorAll('#soCaze').forEach((e) => { e.checked = false; }); dash.setParams({buscaGrupo:'', soCaze:false}); gruposAbertos.add(n); grupoAlvo = n; navegar('grupos'); }
+addEventListener('hashchange', rota);
+document.querySelectorAll('[data-ir]').forEach((b) => b.addEventListener('click', () => navegar(b.dataset.ir === 'competicao' ? parteAtual() : b.dataset.ir)));
 document.querySelectorAll('#buscaGrupo').forEach((e) => e.addEventListener('input', espera(() => dash.setParams({buscaGrupo: e.value}))));
 document.querySelectorAll('#soCaze').forEach((e) => e.addEventListener('change', () => dash.setParams({soCaze: e.checked})));
 document.querySelectorAll('#soCazeJogos').forEach((e) => e.addEventListener('change', () => dash.setParams({soCazeJogos: e.checked})));
 
 // Carga: mostra na hora a última versão guardada no aparelho e busca novidades a cada 20 segundos
-const COPIA = 'copinha2027-v7';
+const COPIA = 'copinha2027-v10';
 let ultima = '', ultimaComp = null, buscando = false;
 const guardar = (k, t) => { try { localStorage.setItem(COPIA + k, t); } catch {} };
 const lerCopia = (k) => { try { return JSON.parse(localStorage.getItem(COPIA + k)); } catch { return null; } };
@@ -133,7 +149,7 @@ async function sincronizar() {
 }
 let desenhada = '';
 { const j = lerCopia('j'), c = lerCopia('c'); if (j) dash.guardar('bruto', j); if (c?.comp) { dash.guardar('comp', c.comp); ultimaComp = c.em; } }
-const inicio = location.hash.slice(1); navegar([...ABAS, ...PARTES].includes(inicio) ? inicio : 'transmissoes');
+rota();
 sincronizar();
 setInterval(() => { if (!document.hidden) sincronizar(); }, 20000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) sincronizar(); });

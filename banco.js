@@ -13,9 +13,12 @@ const banco = (() => {
     zip: 'application/zip', mp3: 'audio/mpeg', wav: 'audio/wav', m4a: 'audio/mp4', mp4: 'video/mp4', mov: 'video/quicktime',
   };
 
+  // Nome escolhido em "Minha escala": aparece no histórico como autor da mudança.
+  const autor = () => { try { return localStorage.getItem('copinha2027-eu') || ''; } catch { return ''; } };
+
   async function rest(caminho, opcoes = {}) {
     const r = await fetch(`${URL_BASE}/rest/v1/${caminho}`, {cache: 'no-store', ...opcoes,
-      headers: {...CAB, 'Content-Type': 'application/json', ...(opcoes.headers || {})}});
+      headers: {...CAB, ...(opcoes.method && autor() ? {'x-autor': encodeURIComponent(autor()).slice(0, 180)} : {}), 'Content-Type': 'application/json', ...(opcoes.headers || {})}});
     const texto = await r.text();
     if (!r.ok) { let m = texto; try { m = JSON.parse(texto).message; } catch {} throw new Error(m || `Erro ${r.status}`); }
     return texto ? JSON.parse(texto) : null;
@@ -24,19 +27,20 @@ const banco = (() => {
   return {
     aceitos: Object.keys(TIPOS).map((e) => '.' + e).join(','),
     async carregar() {
-      const [jogos, arquivos, pastas, sinc] = await Promise.all([
+      const [jogos, arquivos, pastas, fora, sinc] = await Promise.all([
         rest('jogos?select=*&removido=is.false&order=data,horario,id'),
         rest('arquivos?select=*&removido=is.false&order=criado_em'),
         rest('pastas?select=id,nome,drive_id,time_id&removido=is.false&order=nome'),
+        rest('jogos?select=partida_id&removido=is.true&partida_id=not.is.null'),
         rest('sincronizacao?select=concluida_em,alterada_em'),
       ]);
-      return {dados: {jogos, arquivos, pastas}, sinc: sinc[0] || {}};
+      return {dados: {jogos, arquivos, pastas, excluidas: fora.map((x) => x.partida_id)}, sinc: sinc[0] || {}};
     },
     async competicao() {
-      const [times, partidas, classificacao, artilharia] = await Promise.all([
-        rest('times?select=*'), rest('partidas?select=*&order=data,horario,id'), rest('classificacao?select=*'), rest('artilharia?select=atleta_id,time_id,nome,gols&order=gols.desc,nome&limit=300'),
+      const [times, partidas, classificacao, artilharia, campanhas] = await Promise.all([
+        rest('times?select=*'), rest('partidas?select=*&order=data,horario,id'), rest('classificacao?select=*'), rest('artilharia?select=atleta_id,time_id,nome,gols&order=gols.desc,nome&limit=300'), rest('campanhas?select=*'),
       ]);
-      return {times, partidas, classificacao, artilharia};
+      return {times, partidas, classificacao, artilharia, campanhas};
     },
     async adicionar(jogo) { return (await rest('jogos', {method: 'POST', headers: {Prefer: 'return=representation'}, body: JSON.stringify(jogo)}))[0]; },
     // Só grava se ninguém salvou depois da versão que a pessoa abriu. Devolve null se houve conflito.
@@ -68,6 +72,8 @@ const banco = (() => {
     },
     novaPasta: async (p) => (await rest('pastas?select=id,nome,drive_id,time_id', {method: 'POST', headers: {Prefer: 'return=representation'}, body: JSON.stringify(p)}))[0],
     tirarPasta: (id) => rest(`pastas?id=eq.${encodeURIComponent(id)}`, {method: 'PATCH', body: '{"removido":true}'}),
+    historico: (jogo, limite = 60) => rest('rpc/historico', {method: 'POST', body: JSON.stringify({p_jogo: jogo, p_limite: limite})}),
+    restaurar: (tabela, id) => rest(`${tabela}?id=eq.${encodeURIComponent(id)}`, {method: 'PATCH', body: '{"removido":false}'}),
     remover: (id) => rest(`arquivos?id=eq.${encodeURIComponent(id)}`, {method: 'PATCH', body: '{"removido":true}'}),
     link: (a, baixar) => `${URL_BASE}/storage/v1/object/public/arquivos/${a.caminho}` + (baixar ? `?download=${encodeURIComponent(a.nome)}` : ''),
   };

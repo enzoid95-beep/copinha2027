@@ -4,7 +4,8 @@ Painel de produção das transmissões da Copinha 2027: a central da equipe de t
 
 ## Abas
 
-- **Transmissões:** próximo jogo, grade da CazéTV, equipe e arquivos. Dá para adicionar, editar e excluir jogos.
+- **Transmissões:** próximo jogo, grade da CazéTV e *Minha escala* (só os jogos de quem está vendo, com agenda e texto para o WhatsApp). Avisa quando a FPF publica jogo novo da CazéTV.
+- **Página do jogo** (`#jogo/...`): equipe, arquivos, o que está em jogo, grupo, campanha dos dois times em 2027 e 2026, ficha para imprimir e histórico com desfazer.
 - **Competição:** grupos, jogos do dia, artilharia e regulamento.
 - **Drive de Conteúdo:** atalhos para as pastas do Google Drive. O painel não lê os arquivos nem muda permissões, e pasta nova no Drive precisa ser adicionada aqui.
 
@@ -28,11 +29,13 @@ Depois, acesse `http://localhost:8000`. **Atenção:** a versão local usa o mes
 | `index.html` | Estrutura e textos |
 | `styles.css` | Cores, degradês e layout |
 | `app.js` | Aba Transmissões: grade, edição e arquivos |
+| `jogo.js` | Página do jogo e ficha |
+| `escala.js` | Minha escala, WhatsApp, agenda, choques, jogos novos e histórico |
 | `drive.js` | Aba Drive de Conteúdo |
 | `competicao.js` | Aba Competição, navegação e atualização |
 | `banco.js` | Leitura, gravação e envio de arquivos no Supabase |
 | `dash.js` | Atualização da tela |
-| `banco.sql` e `banco-competicao.sql`, `banco-pastas.sql` | Tabelas e regras de acesso do banco |
+| `banco.sql` e `banco-competicao.sql`, `banco-pastas.sql`, `banco-historico.sql` | Tabelas e regras de acesso do banco |
 | `funcoes/` | Cópia das funções do Supabase: dados da FPF e limpeza do fundo dos escudos |
 | `fonts/` | Barlow Condensed (licença OFL) |
 

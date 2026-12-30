@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#12081c">
 <title>Copinha 2027 · Central de transmissões CazéTV</title>
 <link rel="preconnect" href="https://plenwyxxnbhjaeqrjcvr.supabase.co" crossorigin>
-<link rel="stylesheet" href="styles.css?v=9">
+<link rel="stylesheet" href="styles.css?v=10">
 </head>
 <body>
 <div class="cp">
@@ -23,6 +23,8 @@
 <p class="cp-aviso" id="aviso" role="alert" hidden>Sem conexão com o banco. O que está na tela pode estar desatualizado, e edições não serão salvas.</p>
 
 <main class="cp-in" data-aba="transmissoes">
+  <div data-draw="novos"></div>
+  <div data-draw="minha"></div>
   <div class="cp-top">
     <section class="cp-hero" id="proximo-jogo" aria-label="Próximo jogo" data-draw="hero"></section>
     <section class="cp-caixa" id="em-seguida"><h2>Em seguida</h2><div data-draw="seguida"></div></section>
@@ -32,9 +34,14 @@
     <div class="cp-hd">
       <div><h2>Grade de transmissão</h2>
       <p class="cp-count"><span data-draw="v" data-k="jogos">—</span> jogos em <span data-draw="v" data-k="dias">—</span> dias e <span data-draw="v" data-k="cidades">—</span> cidades. <span data-draw="conta" aria-live="polite"></span></p></div>
-      <button type="button" class="cp-btn pri" id="novo">Adicionar jogo</button>
+      <div class="cp-acoes">
+        <button type="button" class="cp-btn" id="historico">Histórico</button>
+        <button type="button" class="cp-btn" id="copiarGrade">Copiar para o WhatsApp</button>
+        <button type="button" class="cp-btn pri" id="novo">Adicionar jogo</button>
+      </div>
     </div>
     <div class="cp-bar">
+      <select class="cp-f cp-eu" id="eu" data-draw="eu" aria-label="Minha escala"></select>
       <div class="cp-days" data-draw="dias" role="group" aria-label="Filtrar por dia"></div>
       <input class="cp-f" id="busca" type="search" placeholder="Time, cidade ou nome" aria-label="Buscar por time, cidade ou nome">
       <select class="cp-f" id="tvu" aria-label="Filtrar por TVU"><option value="">Toda TVU</option><option value="TVU-SP 1">TVU-SP 1</option><option value="TVU-SP 2">TVU-SP 2</option><option value="NÃO">Sem TVU</option></select>
@@ -92,6 +99,8 @@
   </section>
 </main>
 
+<main class="cp-in cp-pg" data-aba="jogo" data-draw="jogo" hidden></main>
+
 <main class="cp-in cp-drive" data-aba="drive" hidden>
   <div class="cp-hd">
     <div><h2>Drive de Conteúdo</h2>
@@ -115,10 +124,12 @@
 <datalist id="cidades" data-draw="cidades"></datalist>
 <datalist id="clubes" data-draw="clubes"></datalist>
 </div>
-<script src="dash.js?v=9"></script>
-<script src="banco.js?v=9"></script>
-<script src="app.js?v=9"></script>
-<script src="drive.js?v=9"></script>
-<script src="competicao.js?v=9"></script>
+<script src="dash.js?v=10"></script>
+<script src="banco.js?v=10"></script>
+<script src="app.js?v=10"></script>
+<script src="drive.js?v=10"></script>
+<script src="escala.js?v=10"></script>
+<script src="jogo.js?v=10"></script>
+<script src="competicao.js?v=10"></script>
 </body>
 </html>

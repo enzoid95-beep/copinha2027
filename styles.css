@@ -86,23 +86,20 @@ input.cp-f::placeholder{color:var(--mut)}
 .cp-dh span{color:#fff;font-weight:600}
 
 /* Cards dos jogos */
-.cp-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));grid-auto-flow:dense;gap:18px;margin-top:18px}
+.cp-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:18px;margin-top:18px}
 .cp-game{border:1px solid var(--line);scroll-margin:92px 0 20px;border-radius:18px;min-width:0;
   background:var(--grao),repeating-linear-gradient(115deg,rgba(255,255,255,.022) 0 2px,transparent 2px 11px),linear-gradient(180deg,#211332,#0e0617 80%);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.17),inset 1px 0 0 rgba(255,255,255,.05),inset 0 -3px 0 rgba(0,0,0,.42),0 3px 5px rgba(40,0,60,.5),0 18px 28px -12px rgba(35,0,55,.9)}
-.cp-game:not([open]):hover{border-color:var(--claro)}
-.cp-game[open]{border-color:#7a4d9c;grid-column:1/-1}
+.cp-game:hover{border-color:var(--claro)}
 .cp-game.hoje{border-color:var(--claro)}
-.cp-game summary,.cp-antigos>summary,.cp-gr summary{list-style:none;cursor:pointer}
-.cp-game summary::-webkit-details-marker,.cp-antigos>summary::-webkit-details-marker{display:none}
-.cp-game summary{display:grid;grid-template:"qd tvu" auto "duelo duelo" 1fr "tres tres" auto "rod rod" auto/minmax(0,1fr) auto;gap:14px 12px;padding:18px;border-radius:17px}
-.cp-game:not([open]) summary{min-height:346px}
-.cp-game summary:focus-visible{outline-offset:-3px}
+.cp-antigos>summary,.cp-gr summary{list-style:none;cursor:pointer}
+.cp-antigos>summary::-webkit-details-marker{display:none}
+.cp-game{color:inherit;text-decoration:none;min-height:348px;display:grid;grid-template:"qd tvu" auto "duelo duelo" 1fr "tres tres" auto "rod rod" auto/minmax(0,1fr) auto;gap:14px 12px;padding:18px}
 .cp-qd{grid-area:qd;display:grid;grid-template-columns:auto auto;justify-content:start;align-items:baseline;gap:2px 14px}
 .cp-dia{grid-column:1/-1;font-weight:600;color:#e2cdf0}
 .cp-data,.cp-hora{font:700 40px/.95 var(--cd)}
 .cp-hora{border-left:2px solid var(--claro);padding-left:14px}
-.cp-game summary>.cp-tag{grid-area:tvu;align-self:start}
+.cp-game>.cp-tag{grid-area:tvu;align-self:start}
 .cp-duelo{grid-area:duelo;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;font:700 25px/1.02 var(--cd);text-align:center}
 .cp-duelo .cp-lado{flex-direction:column;justify-content:flex-start;align-self:start;gap:9px}
 .cp-duelo .cp-lado span{overflow-wrap:break-word;max-width:100%}
@@ -131,7 +128,6 @@ input.cp-f::placeholder{color:var(--mut)}
 .cp-antigos>summary::before{content:"Ver ";font-weight:600}
 .cp-antigos[open]>summary::before{content:"Ocultar "}
 
-.cp-corpo{padding:18px 18px 20px;border-top:1px solid var(--line);display:grid;gap:20px}
 .cp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px 16px}
 .cp-muda{color:var(--amber);font-weight:600}
 .cp-acoes{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
@@ -247,12 +243,6 @@ a.cp-btn{display:inline-flex;align-items:center;justify-content:center;text-deco
  .cp-pts .cp-pt{grid-template-columns:70px minmax(0,1fr) 64px minmax(0,1fr) minmax(230px,.9fr);padding:11px 6px}
  .cp-pts .cp-pti{grid-column:auto;justify-content:flex-start}
 }
-@container (min-width:1000px){
- .cp-game[open] summary{grid-template:"qd duelo tvu tres rod" auto/auto minmax(0,1.3fr) auto minmax(0,1.5fr) auto;align-items:center;gap:6px 28px}
- .cp-game[open] .cp-tres{border-top:0;padding-top:0}
- .cp-game[open] summary>.cp-tag{align-self:center}
- .cp-game[open] .cp-rod{flex-direction:column;align-items:flex-end;border-top:0;padding-top:0}
-}
 @container (max-width:1120px){.cp-top{grid-template-columns:minmax(0,1fr)}}
 @container (max-width:560px){
  .cp-in{padding-top:18px;gap:28px}
@@ -260,10 +250,88 @@ a.cp-btn{display:inline-flex;align-items:center;justify-content:center;text-deco
  .cp-topo{padding-block:8px}.cp-abas{width:100%}.cp-abas button{flex:1;padding:0 8px;font-size:14px;min-height:42px}.cp-partes{width:100%}.cp-partes button{flex:1;padding:0 9px;font-size:15px}
  .cp-hero,.cp-caixa{padding:18px 16px}
  .cp-match{flex-direction:column;align-items:flex-start;gap:8px}.cp-match i{padding-left:12px}
- .cp-cards{gap:14px}.cp-game:not([open]) summary{min-height:0}
+ .cp-cards{gap:14px}.cp-game{min-height:0}
  .cp-hd .cp-btn{width:100%}.cp-hd .cp-acoes{width:100%}.cp-hd .cp-acoes .cp-btn{flex:1;width:auto;padding:0 10px}
  .cp-dlg{padding:16px}
 }
 @media (prefers-reduced-motion:no-preference){.cp-btn,.cp-game,.cp-gr{transition:border-color .15s,filter .15s}}
 
 .cp-topo,.cp-abas,.cp-partes,.cp-hero,.cp-caixa,.cp-game,.cp-gr,.cp-gol,.cp-vazio,.cp-ph div,.cp-dlg,.cp-pasta,.cp-day,.cp-f{--mut:var(--mutcx)}
+
+/* Minha escala, jogos novos, choques e histórico */
+.cp-in>[data-draw=novos]:empty,.cp-in>[data-draw=minha]:empty{display:none}
+.cp-eu{max-width:290px}
+.cp-minha{display:flex;flex-wrap:wrap;gap:14px 24px;justify-content:space-between;align-items:center;border-color:var(--claro)}
+.cp-minha>div:first-child{flex:1 1 380px}
+.cp-minha h2{margin-bottom:4px}
+.cp-novos{border-color:var(--claro)}
+.cp-novo{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;border-top:1px solid var(--line);margin-top:10px}
+.cp-novo .cp-pt{border-top:0}
+.cp-pe .cp-choque{flex:1 1 100%}
+.cp-choque{border:1px solid var(--amber);border-radius:12px;padding:12px 14px;background:#2a1a0c;display:grid;gap:4px}
+.cp-choque b,.cp-aten b{color:var(--amber)}
+.cp-hero.clica{cursor:pointer}
+.cp-hero.clica:hover{border-color:var(--claro)}
+.cp-mu{color:var(--mut)}
+.cp-hist{display:flex;justify-content:space-between;gap:14px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.cp-hist:first-child{border-top:0}
+.cp-hist>div{min-width:0;overflow-wrap:anywhere}
+.cp-hist .cp-btn{flex:none;min-height:40px;padding:0 14px}
+.cp-dlg .cp-hists{margin-top:12px}
+
+/* Página do jogo */
+.cp-pg{gap:18px}
+.cp-pg h2{margin-bottom:14px}
+.cp-pg h4{margin:20px 0 10px}
+.cp-arqs h4:first-child,.cp-form h4:first-child{margin-top:0!important}
+.cp-alertas{display:grid;gap:12px}
+.cp-aten{border-color:var(--amber);display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;padding:14px 20px}
+.cp-pgh{display:grid;justify-items:center;text-align:center;gap:16px;padding:26px;min-height:0}
+.cp-pgq{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:4px 14px}
+.cp-pgq .cp-dia{font-size:18px}
+.cp-pgh{grid-template-columns:minmax(0,1fr)}
+.cp-pgh .cp-duelo{grid-area:auto;width:min(100%,860px);font-size:clamp(26px,3.6cqw,46px);gap:16px}
+.cp-pgh .cp-duelo .cp-esc{width:clamp(70px,8cqw,112px);height:clamp(70px,8cqw,112px)}
+.cp-pgh .cp-duelo i{font-size:clamp(26px,3.6cqw,46px);line-height:clamp(70px,8cqw,112px)}
+.cp-pgh .cp-duelo i.placar{font-size:clamp(38px,5.4cqw,70px)}
+.cp-pgs{color:#fff}
+.cp-pgc{font-weight:600;border:1px solid rgba(255,255,255,.35);border-radius:99px;padding:5px 16px}
+.cp-pg2,.cp-pgt{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px;align-items:start}
+.cp-pg2.um{grid-template-columns:minmax(0,1fr)}
+.cp-pgt{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+.cp-pgt:empty{display:none}
+.cp-lateral{display:grid;gap:18px}
+.cp-gr.fixo{content-visibility:visible;padding:20px}
+.cp-gr.fixo .cp-cruza{margin:10px 0 14px}
+.cp-gr .marca td{font-weight:700}
+.cp-gr .marca td:first-child{color:#fff}
+.cp-gr tr:not(.marca) td{color:var(--mut)}
+.cp-grs .cp-gr tr td{color:#fff}
+.cp-cen{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px 20px;margin-bottom:12px}
+.cp-cen b{display:block;font:700 20px/1.1 var(--cd);margin-bottom:5px}
+.cp-timet{display:flex;align-items:center;gap:12px}
+.cp-timet h2{margin:0}
+.cp-timet .cp-esc{width:46px;height:46px}
+.cp-pos{font-weight:600;margin-top:12px!important}
+.cp-nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(66px,1fr));gap:10px;margin-top:12px}
+.cp-nums div{background:var(--fundo);border:1px solid var(--line);border-radius:10px;padding:9px 6px;text-align:center;box-shadow:inset 0 2px 5px rgba(0,0,0,.45)}
+.cp-nums b{display:block;font:700 23px/1 var(--cd);white-space:nowrap}
+.cp-nums .cp-k{font-size:12px}
+.cp-time .este{background:rgba(240,166,255,.1);border-radius:8px}
+.cp-time .cp-acoes{margin-top:16px}
+@container (max-width:980px){.cp-pg2,.cp-pgt{grid-template-columns:minmax(0,1fr)}}
+@container (max-width:560px){.cp-pgq .cp-dia{flex:1 1 100%}.cp-eu{max-width:none;width:100%}.cp-pt{grid-template-columns:46px minmax(0,1fr) 42px minmax(0,1fr);gap:4px 6px;font-size:13.5px}.cp-pt .cp-lado{gap:6px}.cp-novo{grid-template-columns:minmax(0,1fr)}.cp-novo .cp-btn{margin-bottom:10px}.cp-minha .cp-btn:not(.lk){flex:1 1 100%}.cp-pg .cp-hd>.cp-btn{width:100%}.cp-pg .cp-hd .cp-acoes .cp-btn{flex:1 1 40%}.cp-hist{align-items:flex-start}}
+
+/* Ficha impressa: papel branco, sem botões */
+@media print{
+ html,body,.cp{background:#fff!important}body::before{display:none}
+ .cp{--mut:#444;--mutcx:#444;--line:#bbb;--fg:#000;color:#000;color-scheme:light;font-size:12px}
+ .cp-topo,.so-tela,.cp-aten .cp-btn{display:none!important}
+ .cp *{color:#000!important;text-shadow:none}
+ .cp-caixa,.cp-hero,.cp-nums div,.cp-gr{background:#fff!important;box-shadow:none!important;border:1px solid #bbb!important;break-inside:avoid}
+ .cp-in{padding:0;gap:10px}.cp-caixa,.cp-pgh,.cp-gr.fixo{padding:12px}.cp-pg h2{margin-bottom:8px;font-size:20px}.cp-pg h4{margin:12px 0 6px;font-size:15px}
+ .cp-pgc{display:none}.cp-pgh{gap:6px;padding:10px}.cp-pgh .cp-duelo{font-size:22px}.cp-pgh .cp-duelo .cp-esc{width:46px;height:46px}.cp-pgh .cp-duelo i,.cp-pgh .cp-duelo i.placar{font-size:24px;line-height:46px}.cp-data,.cp-hora{font-size:26px}.cp-time .cp-pti{display:none}.cp-timet .cp-esc{width:28px;height:28px}.cp-gr td{padding:3px 4px}.cp-esc{filter:none}.cp-gr.fixo .cp-cruza{margin:6px 0 0}
+ .cp-pg2{grid-template-columns:1.4fr 1fr}.cp-pgt{grid-template-columns:1fr 1fr}.cp-pg2,.cp-pgt,.cp-lateral{gap:10px}
+ .cp-grid{grid-template-columns:repeat(4,1fr);gap:8px}.cp-pt{padding:5px 2px;font-size:12px}.cp-tag{border:1px solid #888;background:#fff!important}.cp-nums{grid-template-columns:repeat(7,1fr);gap:4px}.cp-nums div{padding:3px 2px}.cp-nums b{font-size:16px}
+ .cp-pg{zoom:.9}.cp-cruza,.cp-cen+.cp-count{display:none}.cp-caixa,.cp-gr.fixo{padding:9px 11px}.cp-time .cp-pt{padding:2px}.cp-pg h4{margin:9px 0 4px}.cp-pos,.cp-nums{margin-top:5px!important}
+}

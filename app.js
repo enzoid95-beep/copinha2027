@@ -21,7 +21,6 @@ dash.calc('fases', {inputs:['jogos'], fn:(jogos) => FASES.filter(([f]) => !jogos
 
 const root = [...document.querySelectorAll('.cp')];
 const FUNC = [['reporter','Repórter'],['cinegrafista','Cinegrafista'],['produtor_campo','Produtor de campo'],['narrador','Narrador'],['comentarista_1','Comentarista 1'],['comentarista_2','Comentarista 2'],['coordenador','Coordenador'],['producao','Produtor'],['reporter_torcida','Repórter torcida'],['produtor_torcida','Produtor torcida']];
-const abertos = new Set();
 const norm = (v) => String(v ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const val = (g, f, cls, tag='span') => { const e = mk(tag, cls, g[f] ?? 'Em aberto'); if (g[f] == null) e.classList.add('cp-open'); return e; };
@@ -61,22 +60,22 @@ dash.draw('hero', (el) => {
   const w = mk('div','cp-when'), c = mk('span'); c.append(val(g,'cidade')); if (g.km != null) c.append(' · ', val(g,'km'), '\u00a0km');
   w.append(mk('span','',`${quando(g.iso, sem[g.dia])}, ${g.data} às ${g.horario}`), mk('span','',`Pré-jogo às ${g.no_ar}`), c, tag(g));
   el.replaceChildren(hh, partida(g,'cp-match'), w, equipe(g, FUNC.slice(0,8), 'cp-crew'));
+  el.onclick = () => abrirJogo(g.id); el.onkeydown = (e) => { if (e.key === 'Enter' && e.target === el) abrirJogo(g.id); }; el.tabIndex = 0; el.setAttribute('role','link'); el.classList.add('clica');
 });
 dash.draw('seguida', (el) => {
   const d = dash.data('jogos'); if (estado(el, d)) return;
   const l = proximos().slice(1,5);
   el.replaceChildren(...(l.length ? l.map((g) => { const b = mk('button','cp-seg'); b.type = 'button'; const q = mk('span','cp-segq'); q.append(mk('b','',g.horario), mk('small','',g.iso === hojeISO() ? 'Hoje' : g.data));
-    const n = mk('span','cp-segn'); n.append(partida(g,'cp-t'), mk('small','',`Narração: ${g.narrador || 'em aberto'}`)); b.append(q, n); b.onclick = () => irPara(g.id); return b; }) : [mk('p','cp-count','Sem outros jogos na grade.')]));
+    const n = mk('span','cp-segn'); n.append(partida(g,'cp-t'), mk('small','',`Narração: ${g.narrador || 'em aberto'}`)); b.append(q, n); b.onclick = () => abrirJogo(g.id); return b; }) : [mk('p','cp-count','Sem outros jogos na grade.')]));
 });
-function irPara(id) { abertos.add(id); dash.setParams({dia:'', tvu:'', busca:'', pend:false}); document.querySelectorAll('#busca,#tvu').forEach((e) => { e.value = ''; }); document.querySelectorAll('#pend').forEach((e) => { e.checked = false; });
-  document.getElementById('jogo-' + id)?.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block:'start'}); }
+const abrirJogo = (id) => { location.hash = 'jogo/' + id; };
 let diaAtual = hojeISO();
 setInterval(() => { const p = proximos()[0]; if (p?.id !== heroi || diaAtual !== hojeISO()) { diaAtual = hojeISO(); if (!digitando()) dash.desenhar(); return; } if (p) document.querySelectorAll('.cp-falta').forEach((e) => { e.textContent = contagem(p); }); }, 20000);
 const digitando = () => !!document.activeElement?.closest?.('.cp-form');
 const espera = (fn, ms = 140) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
 
-const P = () => { const p = dash.params(); return {dia: p.dia || '', tvu: p.tvu || '', busca: norm(p.busca).trim(), pend: !!p.pend}; };
-const filtra = (gs) => { const p = P(); return gs.filter((g) => (!p.dia || g.data === p.dia) && (!p.tvu || g.tvu === p.tvu) && (!p.pend || !g.cabine_ok) && (!p.busca || norm([g.mandante,g.visitante,g.cidade,...FUNC.map(([f]) => g[f] ?? ''), g.observacoes ?? ''].join(' ')).includes(p.busca))); };
+const P = () => { const p = dash.params(); return {dia: p.dia || '', tvu: p.tvu || '', busca: norm(p.busca).trim(), pend: !!p.pend, eu: p.eu || ''}; };
+const filtra = (gs) => { const p = P(); return gs.filter((g) => (!p.dia || g.data === p.dia) && (!p.tvu || g.tvu === p.tvu) && (!p.pend || !g.cabine_ok) && (!p.eu || funcoesDe(g, p.eu).length) && (!p.busca || norm([g.mandante,g.visitante,g.cidade,...FUNC.map(([f]) => g[f] ?? ''), g.observacoes ?? ''].join(' ')).includes(p.busca))); };
 
 dash.draw('dias', (el) => {
   const d = dash.data('jogos'), sel = P().dia, ds = [...new Map((d.status === 'ok' ? d.data : []).map((g) => [g.data, g.dia]))];
@@ -85,7 +84,7 @@ dash.draw('dias', (el) => {
     if (data) b.append(mk('small','',dia), data); else b.append('Todos'); b.onclick = () => dash.setParams({dia: data}); return b; }));
   if (foco != null) for (const b of el.children) if (b.dataset.d === foco) b.focus({preventScroll:true});
 });
-dash.draw('conta', (el) => { const d = dash.data('jogos'); if (d.status !== 'ok') { el.textContent = ''; return; } const n = filtra(d.data).length; el.textContent = n === d.data.length ? 'Clique em um jogo para ver a equipe, editar ou enviar arquivos.' : n ? `Mostrando ${n} de ${d.data.length} jogos.` : 'Nenhum jogo com esses filtros.'; });
+dash.draw('conta', (el) => { const d = dash.data('jogos'); if (d.status !== 'ok') { el.textContent = ''; return; } const n = filtra(d.data).length; el.textContent = n === d.data.length ? 'Clique em um jogo para abrir a página dele.' : n ? `Mostrando ${n} de ${d.data.length} jogos.` : 'Nenhum jogo com esses filtros.'; });
 
 // Dentro do jogo: detalhes, arquivos e edição
 const formularios = new Map(), envios = new Map();
@@ -182,16 +181,23 @@ function formulario(g, aoSair) {
       } catch (e) { x.disabled = false; erro('O jogo não foi excluído. (' + e.message + ')'); }
     }); pe.append(x);
   }
-  fm.append(mk('h4','','Jogo'), g1, mk('h4','','Equipe'), g2, g3, pe);
+  const alerta = mk('div','cp-choque'); alerta.hidden = true; alerta.setAttribute('role','status');
+  // Só avisa sobre o que a pessoa está mudando agora; mudou a data, confere tudo.
+  const conferir = () => { const m = new Set(mudou()), v = Object.fromEntries(Object.keys(campos).map((f) => [f, campos[f].value.trim()]));
+    const l = choques({...v, id: g.id}, novoJogo || m.has('data') ? null : m); alerta.hidden = !l.length; alerta.replaceChildren(...(l.length ? [mk('b','','Choque na escala'), ...l.map((t) => mk('p','',t))] : [])); return l.join('|'); };
+  let aceito = ''; const textoSalvar = salvar.textContent;
+  fm.addEventListener('input', espera(() => { if (conferir() !== aceito) salvar.textContent = textoSalvar; }, 250));
+  fm.append(mk('h4','','Jogo'), g1, mk('h4','','Equipe'), g2, g3, pe); pe.prepend(alerta);
   fm.onsubmit = async (ev) => {
     ev.preventDefault();
     if (!novoJogo && !mudou().length) return sair();
+    const ch = conferir(); if (ch && ch !== aceito) { aceito = ch; salvar.textContent = novoJogo ? 'Adicionar mesmo assim' : 'Salvar mesmo assim'; msg.className = 'cp-msg cp-open'; msg.textContent = 'Confira o choque acima.'; return; }
     salvar.disabled = true; msg.className = 'cp-msg'; msg.textContent = 'Salvando…';
     try {
       if (novoJogo) {
         const v = Object.fromEntries(Object.keys(campos).map((f) => [f, paraBanco(f, campos[f].value)]));
         const novo = await banco.adicionar({...v, partida_id: ligacao(base, {...v, mandante: v.mandante, visitante: v.visitante})});
-        troca((b) => ({...b, jogos: [...b.jogos, novo]})); sair(); irPara(novo.id); return;
+        troca((b) => ({...b, jogos: [...b.jogos, novo]})); sair(); abrirJogo(novo.id); return;
       }
       for (let t = 0; t < 4; t++) {
         const m = mudou(); if (!m.length) return sair();
@@ -214,45 +220,23 @@ function formulario(g, aoSair) {
   return fm;
 }
 
-function corpo(g) {
-  const w = mk('div','cp-corpo');
-  if (formularios.has(g.id)) w.append(formularios.get(g.id));
-  else {
-    const p = oficial(g);
-    if (p && (p.data !== g.iso || p.horario?.slice(0,5) !== g.horario)) w.append(mk('p','cp-muda',`Atenção: na tabela da FPF este jogo está em ${p.data ? p.data.split('-').reverse().slice(0,2).join('/') : 'data a definir'}${p.horario ? ' às ' + p.horario.slice(0,5) : ''}.`));
-    w.append(equipe(g, FUNC, 'cp-grid'));
-    if (g.observacoes) { const o = mk('div','cp-obs'); o.append(mk('span','cp-k','Observações'), mk('p','',g.observacoes)); w.append(o); }
-    const acoes = mk('div','cp-acoes');
-    acoes.append(botao('Editar jogo','pri', () => { const f = formulario(g); formularios.set(g.id, f); dash.desenhar(); f.querySelector('input').focus({preventScroll:true}); }));
-    if (p?.grupo) acoes.append(botao(`Ver Grupo ${p.grupo}`,'', () => abrirGrupo(p.grupo)));
-    for (const [n, id] of [[g.mandante, p?.mandante_id], [g.visitante, p?.visitante_id]]) { const f = pastaDoTime(clube(n, id)?.id); if (f) acoes.append(linkPasta(f, 'cp-btn', `Drive: ${f.nome}`)); }
-    if (p?.estadio) acoes.append(mk('span','cp-count', `Estádio: ${p.estadio}`));
-    w.append(acoes);
-  }
-  w.append(blocoArquivos(g)); return w;
-}
-
 dash.draw('nomes', (el) => { const d = dash.data('jogos'); if (d.status === 'ok') el.replaceChildren(...[...new Set(d.data.flatMap((g) => FUNC.map(([f]) => g[f]).filter(Boolean)))].sort((a,b) => a.localeCompare(b)).map((n) => new Option(n))); });
 dash.draw('clubes', (el) => { const d = indice(); if (d) el.replaceChildren(...[...d.times.values()].map((t) => t.curto.toUpperCase()).sort((a,b) => a.localeCompare(b)).map((n) => new Option(n))); });
 dash.draw('cidades', (el) => { const d = dash.data('jogos'); if (d.status === 'ok') el.replaceChildren(...[...new Set(d.data.map((g) => g.cidade).filter(Boolean))].sort((a,b) => a.localeCompare(b)).map((n) => new Option(n))); });
 
 function cardJogo(g) {
-  const det = mk('details','cp-game' + (g.iso === hojeISO() ? ' hoje' : '')); det.id = 'jogo-' + g.id; det.open = abertos.has(g.id);
-  const s = mk('summary'), st = mk('span','cp-st' + (g.em_aberto ? ' w' : ''));
-  // O conteúdo só é montado quando o jogo é aberto, para a grade ficar leve.
-  const montar = () => { if (det.open && !det.querySelector('.cp-corpo')) det.append(corpo(g)); };
-  det.ontoggle = () => { det.open ? abertos.add(g.id) : abertos.delete(g.id); montar(); };
-  // Aberto, o card ocupa a linha toda: garante que ele continue à vista.
-  s.onclick = () => setTimeout(() => { if (det.open) det.scrollIntoView({block:'nearest'}); }, 30);
-  if (g.em_aberto) st.append(g.em_aberto > 1 ? 'Faltam ' : 'Falta ', val(g,'em_aberto')); else st.append('Completo');
+  const s = mk('a','cp-game' + (g.iso === hojeISO() ? ' hoje' : '')), st = mk('span','cp-st' + (g.em_aberto ? ' w' : '')), eu = P().eu; s.href = '#jogo/' + g.id; s.id = 'jogo-' + g.id;
+  if (mudouNaFPF(g)) { st.className = 'cp-st w'; st.append('Mudou na FPF'); }
+  else if (eu) { st.className = 'cp-st'; st.append(funcoesDe(g, eu).join(' e ')); }
+  else if (g.em_aberto) st.append(g.em_aberto > 1 ? 'Faltam ' : 'Falta ', val(g,'em_aberto')); else st.append('Completo');
+  if (g.arquivos.length) st.append(mk('small','', g.arquivos.length === 1 ? ' · 1 arquivo' : ` · ${g.arquivos.length} arquivos`));
   const cl = (f, l) => { const e = mk('div','cp-c'); e.append(mk('span','cp-k',l), val(g,f)); return e; };
   const qd = mk('div','cp-qd'), nome = g.iso === hojeISO() ? 'Hoje' : g.iso === hojeISO(1) ? 'Amanhã' : sem[g.dia];
   qd.append(mk('span','cp-dia',nome), mk('b','cp-data',g.data), mk('b','cp-hora',g.horario));
   const ci = mk('div','cp-ci'); ci.append(val(g,'cidade')); if (g.km != null) ci.append(' · ', val(g,'km'), '\u00a0km');
   const nomes = mk('div','cp-tres'); nomes.append(cl('narrador','Narrador'), cl('coordenador','Coordenador'), cl('producao','Produtor'));
-  if (g.arquivos.length) st.append(mk('small','', g.arquivos.length === 1 ? ' · 1 arquivo' : ` · ${g.arquivos.length} arquivos`));
   const pe = mk('div','cp-rod'); pe.append(ci, st);
-  s.append(qd, tag(g), partida(g,'cp-duelo'), nomes, pe); det.append(s); montar(); return det;
+  s.append(qd, tag(g), partida(g,'cp-duelo'), nomes, pe); return s;
 }
 const cards = (gs) => { const w = mk('div','cp-cards'); w.append(...gs.map(cardJogo)); return w; };
 let verAntigos = false;
@@ -260,7 +244,7 @@ dash.draw('lista', (el) => {
   const d = dash.data('jogos'); if (estado(el, d)) return;
   const gs = filtra(d.data), p = P(), livre = !p.dia && !p.busca, antigos = livre ? gs.filter(passou) : [];
   const out = [cards(livre ? gs.filter((g) => !passou(g)) : gs)];
-  if (antigos.length) { const w = mk('details','cp-antigos'); w.open = verAntigos || antigos.some((g) => abertos.has(g.id)); w.ontoggle = () => { verAntigos = w.open; }; w.append(mk('summary','',`Já transmitidos (${antigos.length})`), cards(antigos)); out.push(w); }
+  if (antigos.length) { const w = mk('details','cp-antigos'); w.open = verAntigos; w.ontoggle = () => { verAntigos = w.open; }; w.append(mk('summary','',`Já transmitidos (${antigos.length})`), cards(antigos)); out.push(w); }
   el.replaceChildren(...out);
 });
 
@@ -292,9 +276,6 @@ for (const c of root) {
   c.querySelectorAll('#busca').forEach((e) => e.addEventListener('input', espera(() => dash.setParams({busca: e.value}))));
   c.querySelectorAll('#tvu').forEach((e) => e.addEventListener('change', () => dash.setParams({tvu: e.value})));
   c.querySelectorAll('#pend').forEach((e) => e.addEventListener('change', () => dash.setParams({pend: e.checked})));
+  c.querySelectorAll('#copiarGrade').forEach((e) => e.addEventListener('click', () => { const d = dash.data('jogos'); if (d.status !== 'ok') return; const p = P(), gs = filtra(d.data).filter((g) => p.dia || p.busca || !passou(g)); copiar(p.eu ? textoPessoa(p.eu, gs) : textoLista(gs), e); }));
   c.querySelectorAll('#novo').forEach((e) => e.addEventListener('click', abrirNovo));
 }
-let antes = null;
-window.addEventListener('beforeprint', () => { antes ??= new Set(abertos); document.querySelectorAll('.cp-game').forEach((e) => { e.open = true; }); });
-window.addEventListener('afterprint', () => { if (!antes) return; const a = antes; antes = null; document.querySelectorAll('.cp-game').forEach((e) => { e.open = a.has(e.id.slice(5)); }); });
-
