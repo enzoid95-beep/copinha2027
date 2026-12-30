@@ -251,7 +251,7 @@ dash.draw('lista', (el) => {
 
 // Adicionar jogo: escolhe na tabela da FPF ou preenche à mão
 function abrirNovo() {
-  const dlg = mk('dialog','cp-dlg'), fechar = () => { if (dlg.open) dlg.close(); }, fm = formulario({id:'novo'}, fechar);
+  const dlg = mk('dialog','cp-dlg cp-dlgn'), fechar = () => { if (dlg.open) dlg.close(); }, fm = formulario({id:'novo'}, fechar);
   const busca = mk('input','cp-f'), l = mk('div','cp-ops'); busca.type = 'search'; busca.placeholder = 'Digite um time ou cidade'; busca.setAttribute('aria-label','Buscar jogo na tabela da FPF');
   const listar = () => {
     const ix = indice(), q = norm(busca.value).trim(), usados = new Set(dash.data('bruto').data.jogos?.map((j) => j.partida_id));
@@ -260,11 +260,11 @@ function abrirNovo() {
       const t = mk('span','cp-t'); t.append(escudo(m, p.mandante), m?.curto || p.mandante, ' x ', v?.curto || p.visitante, escudo(v, p.visitante));
       b.append(t, mk('small','',`${p.data.split('-').reverse().slice(0,2).join('/')} às ${p.horario?.slice(0,5) || 'a definir'} · ${p.cidade}${cazetv(p) ? ' · CazéTV' : ''}`));
       b.onclick = () => { fm.preencher({partida_id: p.id, mandante: (m?.curto || p.mandante).toUpperCase(), visitante: (v?.curto || p.visitante).toUpperCase(), fase: FASES[p.num_fase - 1]?.[0] || '1ª fase', data: p.data, horario: p.horario?.slice(0,5) || '', cidade: p.cidade?.toUpperCase() });
-        for (const x of l.children) x.setAttribute('aria-pressed', String(x === b)); }; return b; }) : [mk('p','cp-count', ix ? 'Nenhum jogo encontrado. Preencha os campos abaixo.' : 'A tabela da FPF ainda não carregou.')]));
+        for (const x of l.children) x.setAttribute('aria-pressed', String(x === b)); }; return b; }) : [mk('p','cp-count', ix ? 'Nenhum jogo encontrado. Preencha os campos à mão.' : 'A tabela da FPF ainda não carregou.')]));
   };
   busca.oninput = espera(listar); listar();
   const topo = mk('div','cp-dlgt'); topo.append(mk('h2','','Adicionar jogo'), botao('Fechar','', fechar));
-  dlg.append(topo, mk('p','cp-count','Escolha na tabela da FPF para preencher sozinho, ou complete os campos à mão.'), busca, l, fm);
+  const lado = mk('div','cp-lista'), corpo = mk('div','cp-duas'); lado.append(mk('h4','','Tabela da FPF'), mk('p','cp-count','Escolha um jogo para preencher sozinho.'), busca, l); corpo.append(lado, fm); dlg.append(topo, corpo);
   dlg.onclose = () => { dlg.remove(); novoAberto = null; }; novoAberto = fm;
   document.querySelector('.cp').append(dlg); dlg.showModal();
 }

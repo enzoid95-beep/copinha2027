@@ -190,7 +190,26 @@ input.cp-f::placeholder{color:var(--mut)}
 .cp-dlg{color:var(--fg);width:min(960px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:22px;overflow:auto;border-radius:18px}
 .cp-dlg::backdrop{background:rgba(6,2,10,.78)}
 .cp-dlgt{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:6px}
-.cp-dlg>input.cp-f{width:100%;margin:12px 0 10px}
+.cp-dlg input[type=search].cp-f{width:100%;margin:12px 0 10px}
+/* Adicionar jogo: tabela da FPF à esquerda, campos à direita, tudo na mesma tela */
+.cp-lista h4{margin:0 0 4px}
+@media (min-width:1000px){
+ .cp-dlgn{width:min(1480px,calc(100vw - 32px));padding:18px 22px}
+ .cp-dlgn[open]{display:flex;flex-direction:column;overflow:hidden}
+ .cp-dlgn .cp-duas{display:grid;grid-template-columns:clamp(250px,22vw,320px) minmax(0,1fr);gap:26px;min-height:0;margin-top:6px}
+ .cp-dlgn .cp-lista,.cp-dlgn .cp-form{min-height:0;overflow:auto;padding:3px;margin:-3px;scrollbar-width:thin;scrollbar-color:#6b5087 transparent}
+ .cp-dlgn .cp-ops{grid-template-columns:minmax(0,1fr);gap:7px;margin:0}
+ .cp-dlgn .cp-op{padding:8px 11px}.cp-dlgn .cp-op .cp-t{font-size:17px}.cp-dlgn .cp-op small{margin-top:2px}
+ .cp-dlgn .cp-form{gap:10px;align-content:start}
+ .cp-dlgn .cp-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px 14px}
+ .cp-dlgn .cp-form h4{margin:0}.cp-dlgn .cp-form h4+.cp-grid+h4{margin-top:4px}
+ .cp-dlgn .cp-form label{gap:4px}.cp-dlgn .cp-f{height:42px}
+ .cp-dlgn textarea.cp-f{height:58px;resize:none}
+ .cp-dlgn .cp-pe{padding:4px 0 0;background:none;position:static}
+}
+@media (min-width:1000px) and (max-height:660px){
+ .cp-dlgn{padding-block:14px}.cp-dlgn .cp-f{height:38px}.cp-dlgn textarea.cp-f{height:42px}.cp-dlgn .cp-op{padding-block:5px}.cp-dlgn .cp-lista>.cp-count{display:none}
+}
 .cp-ops{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:8px;margin-bottom:18px}
 .cp-op{font:inherit;color:inherit;text-align:left;background:var(--fundo);border:1px solid var(--line);border-radius:11px;padding:10px 12px;cursor:pointer}
 .cp-op:hover,.cp-op[aria-pressed=true]{border-color:var(--claro)}
