@@ -31,12 +31,12 @@ const clube = (nome, id) => { const ix = indice(); return ix ? ix.times.get(id ?
 const escudo = (t, nome, cls = '') => {
   const sigla = () => mk('span', 'cp-esc sem ' + cls, String(nome || '?').replace(/[^\p{L}\p{N} ]/gu,'').split(' ').filter(Boolean).slice(0,2).map((p) => p[0]).join('').toUpperCase());
   if (!t?.escudo) return sigla();
-  const i = mk('img', 'cp-esc ' + cls); i.alt = ''; i.loading = 'lazy'; i.decoding = 'async'; i.width = i.height = 28; i.src = t.escudo; i.onerror = () => i.replaceWith(sigla()); return i;
+  const i = mk('img', 'cp-esc ' + cls); i.alt = ''; i.loading = cls === 'ja' ? 'eager' : 'lazy'; i.decoding = 'async'; i.width = i.height = 28; i.src = t.escudo; i.onerror = () => i.replaceWith(sigla()); return i;
 };
 const temPlacar = (p) => p && p.gols_m != null && p.gols_v != null;
 const partida = (g, cls) => {
-  const e = mk('div', cls), p = oficial(g), m = mk('span','cp-lado'), v = mk('span','cp-lado');
-  m.append(escudo(clube(g.mandante, p?.mandante_id), g.mandante), val(g,'mandante')); v.append(escudo(clube(g.visitante, p?.visitante_id), g.visitante), val(g,'visitante'));
+  const e = mk('div', cls), p = oficial(g), q = cls === 'cp-match' ? 'ja' : '', m = mk('span','cp-lado'), v = mk('span','cp-lado');
+  m.append(escudo(clube(g.mandante, p?.mandante_id), g.mandante, q), val(g,'mandante')); v.append(escudo(clube(g.visitante, p?.visitante_id), g.visitante, q), val(g,'visitante'));
   e.append(m, ' ', mk('i', temPlacar(p) ? 'placar' : '', temPlacar(p) ? `${p.gols_m} x ${p.gols_v}` : 'x'), ' ', v); return e;
 };
 const hojeISO = (soma = 0) => new Intl.DateTimeFormat('en-CA', {timeZone:'America/Sao_Paulo'}).format(Date.now() + soma*864e5);

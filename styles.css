@@ -63,8 +63,10 @@ body{margin:0;background:#0c0812}
 .cp-segn .cp-t{font-size:18px;margin-bottom:2px}
 
 .cp-lado{display:inline-flex;align-items:center;gap:8px;min-width:0}
-.cp-esc{width:28px;height:28px;object-fit:contain;flex:none}
-.cp-esc.sem{display:inline-grid;place-items:center;border-radius:50%;background:#3a2850;color:#e9d9f6;font:700 12px/1 var(--cd)}
+/* plaquinha branca: iguala escudos com e sem fundo */
+.cp-esc{width:30px;height:30px;object-fit:contain;flex:none;background:#fff;border-radius:24%;padding:2.5px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12),0 1px 2px rgba(0,0,0,.5)}
+.cp-match .cp-esc{padding:6px}
+.cp-esc.sem{display:inline-grid;place-items:center;padding:0;background:#3a2850;color:#e9d9f6;font:700 12px/1 var(--cd)}
 
 .cp-hd{display:flex;justify-content:space-between;gap:12px 20px;align-items:center;flex-wrap:wrap}
 .cp-hd h2{margin-bottom:4px}
