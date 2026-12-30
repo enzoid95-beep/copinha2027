@@ -24,12 +24,13 @@ const banco = (() => {
   return {
     aceitos: Object.keys(TIPOS).map((e) => '.' + e).join(','),
     async carregar() {
-      const [jogos, arquivos, sinc] = await Promise.all([
+      const [jogos, arquivos, pastas, sinc] = await Promise.all([
         rest('jogos?select=*&removido=is.false&order=data,horario,id'),
         rest('arquivos?select=*&removido=is.false&order=criado_em'),
+        rest('pastas?select=id,nome,drive_id,time_id&removido=is.false&order=nome'),
         rest('sincronizacao?select=concluida_em,alterada_em'),
       ]);
-      return {dados: {jogos, arquivos}, sinc: sinc[0] || {}};
+      return {dados: {jogos, arquivos, pastas}, sinc: sinc[0] || {}};
     },
     async competicao() {
       const [times, partidas, classificacao, artilharia] = await Promise.all([
@@ -65,6 +66,8 @@ const banco = (() => {
         body: JSON.stringify({jogo_id: jogoId, nome: arquivo.name.slice(-200), caminho})});
       return r[0];
     },
+    novaPasta: async (p) => (await rest('pastas?select=id,nome,drive_id,time_id', {method: 'POST', headers: {Prefer: 'return=representation'}, body: JSON.stringify(p)}))[0],
+    tirarPasta: (id) => rest(`pastas?id=eq.${encodeURIComponent(id)}`, {method: 'PATCH', body: '{"removido":true}'}),
     remover: (id) => rest(`arquivos?id=eq.${encodeURIComponent(id)}`, {method: 'PATCH', body: '{"removido":true}'}),
     link: (a, baixar) => `${URL_BASE}/storage/v1/object/public/arquivos/${a.caminho}` + (baixar ? `?download=${encodeURIComponent(a.nome)}` : ''),
   };

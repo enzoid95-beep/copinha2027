@@ -92,7 +92,7 @@ dash.draw('artilharia', (el) => {
 dash.draw('fonte', (el) => { const s = dash.data('sinc').data; el.textContent = s?.concluida_em ? 'Dados oficiais da FPF, conferidos ' + (hojeISO() === new Intl.DateTimeFormat('en-CA', {timeZone:'America/Sao_Paulo'}).format(new Date(s.concluida_em)) ? 'hoje' : new Date(s.concluida_em).toLocaleDateString('pt-BR', {timeZone:'America/Sao_Paulo', day:'2-digit', month:'2-digit'})) + ' às ' + new Date(s.concluida_em).toLocaleTimeString('pt-BR', {timeZone:'America/Sao_Paulo', hour:'2-digit', minute:'2-digit'}) + '.' : 'Dados oficiais da FPF.'; });
 
 // Navegação entre abas
-const ABAS = ['transmissoes','competicao'], PARTES = ['grupos','jogos','artilharia','regulamento'];
+const ABAS = ['transmissoes','competicao','drive'], PARTES = ['grupos','jogos','artilharia','regulamento'];
 function mostrar(aba, parte) {
   document.querySelectorAll('[data-aba]').forEach((s) => { s.hidden = s.dataset.aba !== aba; });
   if (parte) document.querySelectorAll('[data-parte]').forEach((s) => { s.hidden = s.dataset.parte !== parte; });
@@ -100,7 +100,7 @@ function mostrar(aba, parte) {
   dash.desenhar();
 }
 const parteAtual = () => document.querySelector('[data-parte]:not([hidden])')?.dataset.parte || 'grupos';
-function navegar(alvo) { const parte = PARTES.includes(alvo) ? alvo : null; history.replaceState(null, '', '#' + (alvo === 'transmissoes' ? '' : alvo)); mostrar(parte || alvo === 'competicao' ? 'competicao' : 'transmissoes', parte); }
+function navegar(alvo) { const parte = PARTES.includes(alvo) ? alvo : null; history.replaceState(null, '', '#' + (alvo === 'transmissoes' ? '' : alvo)); mostrar(parte ? 'competicao' : alvo, parte); }
 function abrirGrupo(n) { document.querySelectorAll('#buscaGrupo').forEach((e) => { e.value = ''; }); document.querySelectorAll('#soCaze').forEach((e) => { e.checked = false; }); dash.setParams({buscaGrupo:'', soCaze:false}); gruposAbertos.add(n); navegar('grupos'); const c = document.getElementById('grupo-' + n); c?.scrollIntoView({block:'center'}); c?.classList.add('foco'); setTimeout(() => c?.classList.remove('foco'), 2500); }
 document.querySelectorAll('[data-ir]').forEach((b) => b.addEventListener('click', () => { navegar(b.dataset.ir); if (ABAS.includes(b.dataset.ir)) scrollTo({top: 0}); }));
 document.querySelectorAll('#buscaGrupo').forEach((e) => e.addEventListener('input', espera(() => dash.setParams({buscaGrupo: e.value}))));
@@ -108,7 +108,7 @@ document.querySelectorAll('#soCaze').forEach((e) => e.addEventListener('change',
 document.querySelectorAll('#soCazeJogos').forEach((e) => e.addEventListener('change', () => dash.setParams({soCazeJogos: e.checked})));
 
 // Carga: mostra na hora a última versão guardada no aparelho e busca novidades a cada 20 segundos
-const COPIA = 'copinha2027-v4';
+const COPIA = 'copinha2027-v7';
 let ultima = '', ultimaComp = null, buscando = false;
 const guardar = (k, t) => { try { localStorage.setItem(COPIA + k, t); } catch {} };
 const lerCopia = (k) => { try { return JSON.parse(localStorage.getItem(COPIA + k)); } catch { return null; } };

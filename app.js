@@ -225,6 +225,7 @@ function corpo(g) {
     const acoes = mk('div','cp-acoes');
     acoes.append(botao('Editar jogo','pri', () => { const f = formulario(g); formularios.set(g.id, f); dash.desenhar(); f.querySelector('input').focus({preventScroll:true}); }));
     if (p?.grupo) acoes.append(botao(`Ver Grupo ${p.grupo}`,'', () => abrirGrupo(p.grupo)));
+    for (const [n, id] of [[g.mandante, p?.mandante_id], [g.visitante, p?.visitante_id]]) { const f = pastaDoTime(clube(n, id)?.id); if (f) acoes.append(linkPasta(f, 'cp-btn', `Drive: ${f.nome}`)); }
     if (p?.estadio) acoes.append(mk('span','cp-count', `Estádio: ${p.estadio}`));
     w.append(acoes);
   }

@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0c0812">
 <title>Copinha 2027 · Central de transmissões CazéTV</title>
 <link rel="preconnect" href="https://plenwyxxnbhjaeqrjcvr.supabase.co" crossorigin>
-<link rel="stylesheet" href="styles.css?v=6">
+<link rel="stylesheet" href="styles.css?v=7">
 </head>
 <body>
 <div class="cp">
@@ -17,6 +17,7 @@
   <nav class="cp-abas" aria-label="Seções">
     <button type="button" data-ir="transmissoes">Transmissões</button>
     <button type="button" data-ir="competicao">Competição</button>
+    <button type="button" data-ir="drive">Drive de Conteúdo</button>
   </nav>
 </header>
 <p class="cp-aviso" id="aviso" role="alert" hidden>Sem conexão com o banco. O que está na tela pode estar desatualizado, e edições não serão salvas.</p>
@@ -91,13 +92,33 @@
   </section>
 </main>
 
+<main class="cp-in cp-drive" data-aba="drive" hidden>
+  <div class="cp-hd">
+    <div><h2>Drive de Conteúdo</h2>
+    <p class="cp-count"><span data-draw="contaPastas"></span> Cada pasta abre no Google Drive, com a conta que tem permissão.</p></div>
+    <div class="cp-acoes">
+      <button type="button" class="cp-btn" id="novaPasta">Adicionar pasta</button>
+      <a class="cp-btn pri" href="https://drive.google.com/drive/folders/11Y-bKTx6A3UljOmvcmGN0yeaoB4BD_4o" target="_blank" rel="noopener">Abrir no Google Drive</a>
+    </div>
+  </div>
+  <div class="cp-bar">
+    <input class="cp-f" id="buscaPasta" type="search" placeholder="Buscar pasta" aria-label="Buscar pasta">
+    <div class="cp-partes" role="group" aria-label="Modo de exibição">
+      <button type="button" data-modo="grade">Grade</button>
+      <button type="button" data-modo="lista">Lista</button>
+    </div>
+  </div>
+  <div data-draw="pastas"></div>
+</main>
+
 <datalist id="nomes" data-draw="nomes"></datalist>
 <datalist id="cidades" data-draw="cidades"></datalist>
 <datalist id="clubes" data-draw="clubes"></datalist>
 </div>
-<script src="dash.js?v=6"></script>
-<script src="banco.js?v=6"></script>
-<script src="app.js?v=6"></script>
-<script src="competicao.js?v=6"></script>
+<script src="dash.js?v=7"></script>
+<script src="banco.js?v=7"></script>
+<script src="app.js?v=7"></script>
+<script src="drive.js?v=7"></script>
+<script src="competicao.js?v=7"></script>
 </body>
 </html>
