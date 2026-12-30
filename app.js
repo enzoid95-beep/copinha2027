@@ -236,26 +236,31 @@ dash.draw('nomes', (el) => { const d = dash.data('jogos'); if (d.status === 'ok'
 dash.draw('clubes', (el) => { const d = indice(); if (d) el.replaceChildren(...[...d.times.values()].map((t) => t.curto.toUpperCase()).sort((a,b) => a.localeCompare(b)).map((n) => new Option(n))); });
 dash.draw('cidades', (el) => { const d = dash.data('jogos'); if (d.status === 'ok') el.replaceChildren(...[...new Set(d.data.map((g) => g.cidade).filter(Boolean))].sort((a,b) => a.localeCompare(b)).map((n) => new Option(n))); });
 
-function linhaJogo(g) {
-  const det = mk('details','cp-game'); det.id = 'jogo-' + g.id; det.open = abertos.has(g.id);
+function cardJogo(g) {
+  const det = mk('details','cp-game' + (g.iso === hojeISO() ? ' hoje' : '')); det.id = 'jogo-' + g.id; det.open = abertos.has(g.id);
   const s = mk('summary'), st = mk('span','cp-st' + (g.em_aberto ? ' w' : ''));
-  // O conteúdo só é montado quando o jogo é aberto, para a lista ficar leve.
+  // O conteúdo só é montado quando o jogo é aberto, para a grade ficar leve.
   const montar = () => { if (det.open && !det.querySelector('.cp-corpo')) det.append(corpo(g)); };
   det.ontoggle = () => { det.open ? abertos.add(g.id) : abertos.delete(g.id); montar(); };
+  // Aberto, o card ocupa a linha toda: garante que ele continue à vista.
+  s.onclick = () => setTimeout(() => { if (det.open) det.scrollIntoView({block:'nearest'}); }, 30);
   if (g.em_aberto) st.append(g.em_aberto > 1 ? 'Faltam ' : 'Falta ', val(g,'em_aberto')); else st.append('Completo');
-  if (g.arquivos.length) st.append(mk('small','', g.arquivos.length === 1 ? '1 arquivo' : `${g.arquivos.length} arquivos`));
   const cl = (f, l) => { const e = mk('div','cp-c'); e.append(mk('span','cp-k',l), val(g,f)); return e; };
-  const ci = mk('div','cp-c cp-ci'); ci.append(val(g,'cidade')); if (g.km != null) ci.append(' · ', val(g,'km'), '\u00a0km');
+  const qd = mk('div','cp-qd'), nome = g.iso === hojeISO() ? 'Hoje' : g.iso === hojeISO(1) ? 'Amanhã' : sem[g.dia];
+  qd.append(mk('span','cp-dia',nome), mk('b','cp-data',g.data), mk('b','cp-hora',g.horario));
+  const ci = mk('div','cp-ci'); ci.append(val(g,'cidade')); if (g.km != null) ci.append(' · ', val(g,'km'), '\u00a0km');
   const nomes = mk('div','cp-tres'); nomes.append(cl('narrador','Narrador'), cl('coordenador','Coordenador'), cl('producao','Produtor'));
-  s.append(val(g,'horario','cp-h'), partida(g,'cp-t'), ci, tag(g), nomes, st); det.append(s); montar(); return det;
+  if (g.arquivos.length) st.append(mk('small','', g.arquivos.length === 1 ? ' · 1 arquivo' : ` · ${g.arquivos.length} arquivos`));
+  const pe = mk('div','cp-rod'); pe.append(ci, st);
+  s.append(qd, tag(g), partida(g,'cp-duelo'), nomes, pe); det.append(s); montar(); return det;
 }
-const porDia = (gs) => { const out = []; let dia = ''; for (const g of gs) { if (g.iso !== dia) { dia = g.iso; const h = mk('h3','cp-dh', quando(g.iso, sem[g.dia])); h.append(mk('span','',g.data)); out.push(h); } out.push(linhaJogo(g)); } return out; };
+const cards = (gs) => { const w = mk('div','cp-cards'); w.append(...gs.map(cardJogo)); return w; };
 let verAntigos = false;
 dash.draw('lista', (el) => {
   const d = dash.data('jogos'); if (estado(el, d)) return;
   const gs = filtra(d.data), p = P(), livre = !p.dia && !p.busca, antigos = livre ? gs.filter(passou) : [];
-  const out = porDia(livre ? gs.filter((g) => !passou(g)) : gs);
-  if (antigos.length) { const w = mk('details','cp-antigos'); w.open = verAntigos || antigos.some((g) => abertos.has(g.id)); w.ontoggle = () => { verAntigos = w.open; }; w.append(mk('summary','',`Já transmitidos (${antigos.length})`), ...porDia(antigos)); out.push(w); }
+  const out = [cards(livre ? gs.filter((g) => !passou(g)) : gs)];
+  if (antigos.length) { const w = mk('details','cp-antigos'); w.open = verAntigos || antigos.some((g) => abertos.has(g.id)); w.ontoggle = () => { verAntigos = w.open; }; w.append(mk('summary','',`Já transmitidos (${antigos.length})`), cards(antigos)); out.push(w); }
   el.replaceChildren(...out);
 });
 
