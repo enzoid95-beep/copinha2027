@@ -63,10 +63,9 @@ body{margin:0;background:#0c0812}
 .cp-segn .cp-t{font-size:18px;margin-bottom:2px}
 
 .cp-lado{display:inline-flex;align-items:center;gap:8px;min-width:0}
-/* plaquinha branca: iguala escudos com e sem fundo */
-.cp-esc{width:30px;height:30px;object-fit:contain;flex:none;background:#fff;border-radius:24%;padding:2.5px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12),0 1px 2px rgba(0,0,0,.5)}
-.cp-match .cp-esc{padding:6px}
-.cp-esc.sem{display:inline-grid;place-items:center;padding:0;background:#3a2850;color:#e9d9f6;font:700 12px/1 var(--cd)}
+/* contorno claro bem fino, para escudo escuro não sumir no fundo */
+.cp-esc{width:32px;height:32px;object-fit:contain;flex:none;filter:drop-shadow(0 0 .6px rgba(255,255,255,.75))}
+.cp-esc.sem{display:inline-grid;place-items:center;border-radius:50%;background:#3a2850;color:#e9d9f6;font:700 12px/1 var(--cd)}
 
 .cp-hd{display:flex;justify-content:space-between;gap:12px 20px;align-items:center;flex-wrap:wrap}
 .cp-hd h2{margin-bottom:4px}
@@ -170,7 +169,7 @@ input.cp-f::placeholder{color:var(--mut)}
 .cp-gr th:first-child,.cp-gr td:first-child{text-align:left;padding-left:8px}
 .cp-gr td:nth-child(2){font-weight:700}
 .cp-gr td .cp-lado{display:flex;line-height:1.15}
-.cp-gr td .cp-esc{width:26px;height:26px}
+.cp-gr td .cp-esc{width:28px;height:28px}
 .cp-gr .zona td{background:rgba(235,169,255,.1)}
 .cp-gr .zona td:first-child{box-shadow:inset 3px 0 0 var(--hl)}
 .cp-gr details{border-top:1px solid var(--line);margin-top:2px}

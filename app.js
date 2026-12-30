@@ -31,7 +31,7 @@ const clube = (nome, id) => { const ix = indice(); return ix ? ix.times.get(id ?
 const escudo = (t, nome, cls = '') => {
   const sigla = () => mk('span', 'cp-esc sem ' + cls, String(nome || '?').replace(/[^\p{L}\p{N} ]/gu,'').split(' ').filter(Boolean).slice(0,2).map((p) => p[0]).join('').toUpperCase());
   if (!t?.escudo) return sigla();
-  const i = mk('img', 'cp-esc ' + cls); i.alt = ''; i.loading = cls === 'ja' ? 'eager' : 'lazy'; i.decoding = 'async'; i.width = i.height = 28; i.src = t.escudo; i.onerror = () => i.replaceWith(sigla()); return i;
+  const i = mk('img', 'cp-esc ' + cls); i.alt = ''; i.loading = cls === 'ja' ? 'eager' : 'lazy'; i.decoding = 'async'; i.width = i.height = 28; i.src = t.escudo_limpo || t.escudo; i.onerror = () => i.replaceWith(sigla()); return i;
 };
 const temPlacar = (p) => p && p.gols_m != null && p.gols_v != null;
 const partida = (g, cls) => {

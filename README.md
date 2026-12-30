@@ -31,6 +31,7 @@ Depois, acesse `http://localhost:8000`. **Atenção:** a versão local usa o mes
 | `banco.js` | Leitura, gravação e envio de arquivos no Supabase |
 | `dash.js` | Atualização da tela |
 | `banco.sql` e `banco-competicao.sql` | Tabelas e regras de acesso do banco |
+| `funcoes/` | Cópia das funções do Supabase: dados da FPF e limpeza do fundo dos escudos |
 | `fonts/` | Barlow Condensed (licença OFL) |
 
 ## Site
