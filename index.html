@@ -12,55 +12,33 @@
 
 <header>
   <h1 id="titulo">Copinha 2027</h1>
-  <p class="cp-sub" id="resumo-frase"><b data-draw="v" data-k="jogos" data-source="resumo" data-field="jogos" data-row="0">—</b> jogos escalados em <b data-draw="v" data-k="dias" data-source="resumo" data-field="dias" data-row="0">—</b> dias e <b data-draw="v" data-k="cidades" data-source="resumo" data-field="cidades" data-row="0">—</b> cidades. Faltam <b data-draw="v" data-k="abertas" data-source="resumo" data-field="abertas" data-row="0">—</b> nomes na escala, sem contar a equipe de torcida.</p>
+  <p class="cp-sub" id="resumo-frase"><b data-draw="v" data-k="jogos">—</b> jogos escalados em <b data-draw="v" data-k="dias">—</b> dias e <b data-draw="v" data-k="cidades">—</b> cidades. Faltam <b data-draw="v" data-k="abertas">—</b> nomes na escala, sem contar a equipe de torcida.</p>
 </header>
 
 <div class="cp-top">
-  <section class="cp-hero" id="proximo-jogo" data-embeddable aria-label="Próximo jogo" data-draw="hero" data-source="jogos"></section>
+  <section class="cp-hero" id="proximo-jogo" aria-label="Próximo jogo" data-draw="hero"></section>
   <div class="cp-kpis">
-    <div class="cp-kpi warn" id="kpi-abertas" data-embeddable><div class="cp-n" data-draw="v" data-k="abertas" data-source="resumo" data-field="abertas" data-row="0">—</div><p>nomes faltando na escala</p></div>
-    <div class="cp-kpi" id="kpi-cabines" data-embeddable><div class="cp-n"><span data-draw="v" data-k="cabines" data-source="resumo" data-field="cabines" data-row="0">—</span><small>/<span data-draw="v" data-k="jogos" data-source="resumo" data-field="jogos" data-row="0">—</span></small></div><p>jogos com narrador e dois comentaristas</p></div>
-    <div class="cp-kpi" id="kpi-choques" data-embeddable><div class="cp-n" data-draw="v" data-k="choques" data-source="resumo" data-field="choques" data-row="0">—</div><p>pessoas ou TVU em dois jogos no mesmo dia</p></div>
-    <div class="cp-kpi warn" id="kpi-diferencas" data-embeddable><div class="cp-n" data-draw="v" data-k="diferencas" data-source="resumo" data-field="diferencas" data-row="0">—</div><p>diferenças entre as duas abas</p></div>
+    <div class="cp-kpi warn" id="kpi-abertas"><div class="cp-n" data-draw="v" data-k="abertas">—</div><p>nomes faltando na escala</p></div>
+    <div class="cp-kpi" id="kpi-cabines"><div class="cp-n"><span data-draw="v" data-k="cabines">—</span><small>/<span data-draw="v" data-k="jogos">—</span></small></div><p>jogos com narrador e dois comentaristas</p></div>
+    <div class="cp-kpi" id="kpi-choques"><div class="cp-n" data-draw="v" data-k="choques">—</div><p>pessoas ou TVU em dois jogos no mesmo dia</p></div>
   </div>
 </div>
 
 <section id="grade">
   <h2>Grade de transmissão</h2>
   <div class="cp-bar">
-    <div class="cp-days" data-draw="dias" data-source="jogos" role="group" aria-label="Filtrar por dia"></div>
+    <div class="cp-days" data-draw="dias" role="group" aria-label="Filtrar por dia"></div>
     <input class="cp-f" id="busca" type="search" placeholder="Time, cidade ou nome" aria-label="Buscar por time, cidade ou nome">
     <select class="cp-f" id="tvu" aria-label="Filtrar por TVU"><option value="">Toda TVU</option><option value="TVU-SP 1">TVU-SP 1</option><option value="TVU-SP 2">TVU-SP 2</option><option value="NÃO">Sem TVU</option></select>
     <label class="cp-chk"><input type="checkbox" id="pend"> Só com cabine incompleta</label>
   </div>
   <p class="cp-count" data-draw="conta" aria-live="polite"></p>
-  <div data-draw="lista" data-source="jogos"></div>
-</section>
-
-<div class="cp-two">
-  <section id="preenchimento" data-embeddable>
-    <h2>O que falta preencher</h2>
-    <p class="cp-lead">Jogos com nome definido em cada função</p>
-    <div class="cp-box" data-draw="funcoes" data-source="funcoes"></div>
-  </section>
-  <section id="carga" data-embeddable>
-    <div class="cp-hd"><div><h2>Jogos por pessoa</h2><p class="cp-lead">Passe o mouse ou toque para ver os jogos</p></div>
-    <select class="cp-f" id="funcao" aria-label="Função"><option>Repórter</option><option>Narrador</option><option>Comentarista</option><option>Cinegrafista</option><option>Produtor de campo</option><option>Coordenador</option><option>Produção</option></select></div>
-    <div class="cp-box" data-draw="carga" data-source="carga"></div>
-  </section>
-</div>
-
-<section id="diferencas">
-  <h2>Diferenças entre as abas</h2>
-  <p class="cp-lead">O painel usa a aba principal. Aqui está o que não bate com a aba Dados originais.</p>
-  <div class="cp-sc"><table class="cp-tb" data-source="diferencas" data-row-key="chave">
-    <thead><tr><th data-field="data">Data</th><th data-field="jogo">Jogo</th><th data-field="item">O que difere</th><th data-field="principal">Aba principal</th><th data-field="original">Dados originais</th></tr></thead>
-    <tbody data-draw="difs"></tbody></table></div>
+  <div data-draw="lista"></div>
 </section>
 
 <section id="proximas-fases">
   <h2>Próximas fases</h2>
-  <div class="cp-ph" data-draw="fases" data-source="fases"></div>
+  <div class="cp-ph" data-draw="fases"></div>
 </section>
 
 </div></div>

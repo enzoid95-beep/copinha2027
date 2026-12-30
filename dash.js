@@ -1,6 +1,6 @@
-// Base do painel: lê os CSVs, roda os cálculos e redesenha a tela quando um filtro muda.
+// Base do painel: lê o CSV, roda os cálculos e redesenha a tela quando um filtro muda.
 const dash = (() => {
-  const FONTES = {escala: 'data/escala.csv', originais: 'data/originais.csv'};
+  const FONTES = {escala: 'data/escala.csv'};
   const estado = {}, calcs = {}, desenhos = [];
   let params = {}, cache = {};
 
