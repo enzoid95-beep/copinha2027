@@ -42,11 +42,15 @@ function baixarAgenda(gs, nome) {
 let euSalvo = ''; try { euSalvo = localStorage.getItem('copinha2027-eu') || ''; } catch {}
 const escolherEu = (n) => { try { n ? localStorage.setItem('copinha2027-eu', n) : localStorage.removeItem('copinha2027-eu'); } catch {} dash.setParams({eu: n}); };
 if (euSalvo) dash.setParams({eu: euSalvo});
+// Só coordenadores e produtores usam a Minha escala
 dash.draw('eu', (el) => {
-  const d = dash.data('jogos'), eu = dash.params().eu || '', ns = d.status === 'ok' ? [...new Set(d.data.flatMap((g) => FUNC.map(([f]) => g[f]).filter((n) => n && !/^eng\b/i.test(n))))].sort((a,b) => a.localeCompare(b, 'pt-BR')) : [];
-  if (document.activeElement === el && el.options.length === ns.length + 1) { el.value = eu; return; }
-  if (eu && !ns.includes(eu)) ns.unshift(eu);
-  el.replaceChildren(new Option('Minha escala: escolha seu nome', ''), ...ns.map((n) => new Option(n))); el.value = eu; el.onchange = () => escolherEu(el.value);
+  const d = dash.data('jogos'), eu = dash.params().eu || ''; if (d.status !== 'ok') return;
+  const nomes = (f) => [...new Set(d.data.map((g) => g[f]).filter(Boolean))].sort((a,b) => a.localeCompare(b, 'pt-BR')), co = nomes('coordenador'), pr = nomes('producao').filter((n) => !co.includes(n));
+  if (eu && !co.includes(eu) && !pr.includes(eu)) { setTimeout(() => escolherEu('')); return; }
+  const chave = [...co, '|', ...pr].join(); if (el.dataset.chave !== chave) {
+    el.dataset.chave = chave; const grupo = (l, ns) => { const o = mk('optgroup'); o.label = l; o.append(...ns.map((n) => new Option(n))); return o; };
+    el.replaceChildren(new Option('Minha escala: escolha seu nome', ''), grupo('Coordenadores', co), grupo('Produtores', pr)); el.onchange = () => escolherEu(el.value); }
+  el.value = eu;
 });
 dash.draw('minha', (el) => {
   const eu = dash.params().eu, d = dash.data('jogos'); if (!eu || d.status !== 'ok') { el.replaceChildren(); return; }
